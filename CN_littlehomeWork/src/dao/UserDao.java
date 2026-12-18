@@ -13,12 +13,12 @@ import java.sql.SQLException;
 import java.util.List;
 
 /**
- * 商品数据访问DAO层
+ * 用户数据访问DAO层
  * 改造说明：捕获SQLException并包装为RuntimeException运行时异常抛出
  * 1. QueryRunner构造注入全局C3P0数据源，底层自动管理连接获取与归还，无需手动操作Connection
  * 2. 直接传入java.util.Date实体日期，新版MySQL驱动自动兼容转换，无需手动转java.sql.Date
- * 3. insert新增使用ScalarHandler<BigInteger>获取数据库自增主键ID
- * 4. 支持全量查询、单条查询、新增、修改、删除、分页列表、总条数统计
+ * 3. insert新增使用ScalarHandler<BigInteger>获取数据库自增主键account
+ * 4. 支持全量查询、单条查询、新增、修改、删除、
  * 5. 所有方法添加完整JavaDoc注释
  * 6. 不再抛出受检SQLException，统一捕获封装运行时异常，上层Service无需声明throws
  */
@@ -29,7 +29,7 @@ public class UserDao {
     /**
      * 查询全部用户数据
      *
-     * @return List<User> 商品实体集合，无数据返回空集合
+     * @return List<User> 用户实体集合，无数据返回空集合
      */
     public List<User> list() {
         try {
@@ -79,14 +79,13 @@ public class UserDao {
      */
     public int insert(User user) {
         try {
-            String sql = "insert into user(name,password,unread,status) values(?,?,?,?)";
+            String sql = "insert into user(name,password,status) values(?,?,?)";
             // ScalarHandler<BigInteger> 接收数据库返回的自增主键（只取一个值，不是取一行）
             BigInteger autoAccount = queryRunner.insert(
                     sql,
                     new ScalarHandler<BigInteger>(),
                     user.getName(),
                     user.getPassword(),
-                    user.getUnread(),
                     user.getStatus()
             );
             // BigInteger转为int返回自增account
@@ -106,12 +105,11 @@ public class UserDao {
      */
     public int update(User user) {
         try {
-            String sql = "update user set name=?,password=?,unread=?,status=? where account=?";
+            String sql = "update user set name=?,password=?,status=? where account=?";
             return queryRunner.update(
                     sql,
                     user.getName(),
                     user.getPassword(),
-                    user.getUnread(),
                     user.getStatus()
 
             );

@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS `user` (
     `status` TINYINT DEFAULT 0 COMMENT '在线状态：0=下线，1=在线'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户表';
 
--- 3. 创建好友历史消息表 chatMsg
+-- 3. 创建好友历史消息表 ChatMsg
 CREATE TABLE IF NOT EXISTS `chatMsg` (
     `id` INT PRIMARY KEY AUTO_INCREMENT COMMENT '消息记录主键',
     `chatContent` TEXT NOT NULL COMMENT '历史消息内容',
@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS `chatMsg` (
     INDEX idx_src_rcv (`src_account`, `rcv_account`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='好友单聊历史消息表';
 
--- 4. 创建群聊历史消息表 groupMsg
+-- 4. 创建群聊历史消息表 GroupMsg
 CREATE TABLE IF NOT EXISTS `groupMsg` (
     `id` INT PRIMARY KEY AUTO_INCREMENT COMMENT '消息记录主键',
     `chatContent` TEXT NOT NULL COMMENT '历史消息内容',
