@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS `user` (
     `account` INT PRIMARY KEY AUTO_INCREMENT COMMENT '账号，主键自增',
     `name` VARCHAR(32) NOT NULL COMMENT '姓名/昵称',
     `password` VARCHAR(64) NOT NULL COMMENT '密码',
-    `unread` INT DEFAULT 0 COMMENT '未读消息数',
+
     `status` TINYINT DEFAULT 0 COMMENT '在线状态：0=下线，1=在线'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户表';
 
@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS `chatMsg` (
     `chatTime` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '消息发送时间',
     `src_account` INT NOT NULL COMMENT '发送方账号',
     `rcv_account` INT NOT NULL COMMENT '接收方账号',
+    `unread` INT DEFAULT 0 COMMENT '未读状态：0=未读，1=已读，默认未读',
     INDEX idx_src_rcv (`src_account`, `rcv_account`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='好友单聊历史消息表';
 
@@ -29,9 +30,12 @@ CREATE TABLE IF NOT EXISTS `groupMsg` (
     `chatContent` TEXT NOT NULL COMMENT '历史消息内容',
     `chatTime` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '消息发送时间',
     `src_account` INT NOT NULL COMMENT '发送方账号',
-    `group_id` INT NOT NULL COMMENT '所属群组ID（建议补充此字段）',
+    `unread` INT DEFAULT 0 COMMENT '未读状态：0=未读，1=已读，默认未读',
+    `group_id` INT NOT NULL COMMENT '所属群组ID',
     INDEX idx_group_time (`group_id`, `chatTime`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='群聊历史消息表';
 
 -- 新增管理员账户
-insert into user(name, password, unread, status) values ('admin', '123456', 0, 0);
+insert into user(name, password,  status) values ('admin', '123456', 0);
+-- 新增user1账户
+insert into user(name, password, status)values('user1','111111',0);
