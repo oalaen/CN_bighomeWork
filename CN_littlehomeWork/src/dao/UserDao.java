@@ -48,7 +48,7 @@ public class UserDao {
      * @param account 用户账号自增主键
      * @return user 匹配account的用户；无匹配数据返回null
      */
-    public User getById(Integer account) {
+    public User getByAccount(Integer account) {
         try {
             String sql = "select * from user where account=?";
             return queryRunner.query(sql, new BeanHandler<>(User.class), account);

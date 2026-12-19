@@ -17,7 +17,7 @@ import java.util.List;
  * 1. QueryRunner构造注入全局C3P0数据源，底层自动管理连接获取与归还，无需手动操作Connection
  * 2. 直接传入java.util.Date实体日期，新版MySQL驱动自动兼容转换，无需手动转java.sql.Date
  * 3. insert新增使用ScalarHandler<BigInteger>获取数据库自增主键id
- * 4. 支持全量查询、单条查询、新增、修改、删除、
+ * 4. 支持全量查询、单条查询、新增
  * 5. 所有方法添加完整JavaDoc注释
  * 6. 不再抛出受检SQLException，统一捕获封装运行时异常，上层Service无需声明throws
  */
@@ -60,7 +60,7 @@ public class GroupMsgDao {
     /**
      * 新增群聊消息，返回数据库自增主键id
      *
-     * @param GroupMsg 待新增群聊消息实体（id属性传null，数据库自动生成主键）
+     * @param groupMsg 待新增群聊消息实体（id属性传null，数据库自动生成主键）
      * @return int 数据库自动生成的自增主键id
      */
     public int insert(GroupMsg groupMsg) {

@@ -1,5 +1,7 @@
 package model;
 
+import java.util.Date;
+
 /**
  * 私聊消息实体类
  */
@@ -7,7 +9,7 @@ package model;
 public class ChatMsg {
     private int id;//消息记录主键
     private String chatContent;//消息内容
-    private String chatTime;//消息内容
+    private Date chatTime;//消息发送时间
     private int src_account;//发送方账号
     private int rcv_account;//接收方账号
     private int unread;//消息状态，unread=0表示未读，1表示已读，默认为0
@@ -15,8 +17,7 @@ public class ChatMsg {
     //无参构造
     public ChatMsg() {}
     //全参构造
-    public ChatMsg(int id, String chatContent, String chatTime, int src_account, int rcv_account, int unread){
-        this.id = id;
+    public ChatMsg(String chatContent, Date chatTime, int src_account, int rcv_account, int unread){
         this.chatContent = chatContent;
         this.chatTime = chatTime;
         this.src_account = src_account;
@@ -40,11 +41,11 @@ public class ChatMsg {
         this.chatContent = chatContent;
     }
 
-    public String getChatTime() {
+    public Date getChatTime() {
         return chatTime;
     }
 
-    public void setChatTime(String chatTime) {
+    public void setChatTime(Date chatTime) {
         this.chatTime = chatTime;
     }
 
