@@ -39,7 +39,17 @@ public class GroupMsgDao {
         }
     }
 
-
+    /*
+    新增：整理群聊，list（）查询所有群消息，若群聊较多，记录会混在一起，于是按groupid过滤
+     */
+    public List<GroupMsg> listByGroup(Integer groupId) {
+        try {
+            String sql = "select * from groupMsg where group_id=? order by chatTime";
+            return queryRunner.query(sql, new BeanListHandler<>(GroupMsg.class), groupId);
+        } catch (SQLException e) {
+            throw new RuntimeException("查询群聊历史消息数据库异常", e);
+        }
+    }
 
     /**
      * 根据主键id查询群聊消息信息
