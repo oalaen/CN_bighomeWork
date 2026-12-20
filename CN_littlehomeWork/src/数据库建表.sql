@@ -34,6 +34,24 @@ CREATE TABLE IF NOT EXISTS `groupMsg` (
     `group_id` INT NOT NULL COMMENT '所属群组ID',
     INDEX idx_group_time (`group_id`, `chatTime`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='群聊历史消息表';
+-- 5. 群组表
+CREATE TABLE IF NOT EXISTS `group_info` (
+    `group_id` INT PRIMARY KEY AUTO_INCREMENT COMMENT '群组ID',
+    `group_name`    VARCHAR(32) NOT NULL COMMENT '群名称',
+    `create_account` INT NOT NULL COMMENT '创建者账号',
+    `create_time`   DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    INDEX idx_create (`create_account`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='群组表';
+
+-- 6. 群成员关系表
+CREATE TABLE IF NOT EXISTS `group_member` (
+    `group_id`  INT NOT NULL COMMENT '群组ID',
+    `account`   INT NOT NULL COMMENT '成员账号',
+    `role`      TINYINT DEFAULT 0 COMMENT '角色：0=普通成员，1=群主',
+    `join_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '入群时间',
+    PRIMARY KEY (`group_id`, `account`),
+    INDEX idx_account (`account`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='群成员关系表';
 
 -- 新增管理员账户
 insert into user(name, password,  status) values ('admin', '123456', 0);
