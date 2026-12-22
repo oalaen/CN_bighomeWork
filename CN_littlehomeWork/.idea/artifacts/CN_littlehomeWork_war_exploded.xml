@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component name="ArtifactManager">
+  <artifact type="exploded-war" name="CN_littlehomeWork:war exploded">
+    <output-path>$PROJECT_DIR$/out/artifacts/CN_littlehomeWork_war_exploded</output-path>
+    <root id="root">
+      <element id="javaee-facet-resources" facet="CN_littlehomeWork/web/Web" />
+      <element id="directory" name="WEB-INF">
+        <element id="directory" name="classes">
+          <element id="module-output" name="CN_littlehomeWork" />
+        </element>
+      </element>
+    </root>
+  </artifact>
+</component>
