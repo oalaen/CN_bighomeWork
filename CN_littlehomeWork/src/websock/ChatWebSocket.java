@@ -16,6 +16,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * 私聊 WebSocket 端点
  * 访问路径：ws://localhost:8080/chatroom/chat?account=账号
  */
+
 @ServerEndpoint("/chat")
 public class ChatWebSocket {
 

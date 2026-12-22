@@ -10,10 +10,13 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-public class GroupServlet {
+
+@WebServlet("/group")
+public class GroupServlet extends HttpServlet {
     private final groupMsgService groupMsgService = new groupMsgService();
     //查询
     //@Override
@@ -35,7 +38,7 @@ public class GroupServlet {
         out.println(JSON.toJSONString(map));
     }
     //发送
-    //@Override
+    @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         request.setCharacterEncoding("UTF-8");
         response.setContentType("application/json;charset=UTF-8");
@@ -49,12 +52,13 @@ public class GroupServlet {
                 map.put("code", 0);
                 map.put("msg", "发送失败，内容不能为空");
                 out.println(JSON.toJSONString(map));
+                return;
             }
             GroupMsg msg=new GroupMsg();
             msg.setGroup_id(groupId);
             msg.setSrc_account(srcAccount);
             msg.setChatContent(content.trim());
-            //msg.setChatTime(new Date());
+            msg.setChatTime(new Date());
 
             int id = groupMsgService.sendGroupMsg(msg);
             map.put("code", 1);
@@ -62,7 +66,7 @@ public class GroupServlet {
             map.put("msg", "发送成功");
         }catch (Exception e){
             map.put("code", 0);
-            map.put("msg", "发送失败");
+            map.put("msg", "发送失败"+ e.getMessage());
         }finally {
             out.println(JSON.toJSONString(map));
         }
