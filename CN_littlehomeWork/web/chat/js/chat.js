@@ -1,22 +1,4 @@
 
-// 模拟数据
-//所有用户列表
-/*
-let userList = [
-    { id: 1, name: "张三" ,unread:23},
-    { id: 2, name: "李四" ,unread:64},
-    { id: 3, name: "王五" ,unread:43},
-    { id: 4, name: "陈六" ,unread:82},
-    { id: 5, name: "赵七" ,unread:100},
-    { id: 6, name: "林八" ,unread:999},
-    { id: 7, name: "魏九" ,unread:24},
-    { id: 8, name: "吴十" ,unread:1},
-    { id: 9, name: "杨十一" ,unread:9}
-];
-
-//在线用户id数组
-let onlineUser = [1, 5, 9, 7, 2];
-}*/
 //因为数据库建表里面，user的表字段是account，所以这里用account代替id
 
 //12.22更新，之前是文本静态模拟列表，现设置变量以承接用户信息
