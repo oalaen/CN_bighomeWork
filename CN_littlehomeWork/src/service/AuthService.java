@@ -30,20 +30,49 @@ public class AuthService {
         return user;
     }
 
-    public User login(String name, String password) {
+    /** 使用账号(account)、用户名和密码共同验证登录。 */
+    public User login(Integer account, String name, String password) {
         name = normalizeName(name);
-        if (name.isEmpty() || name.length() > 32 || password == null
-                || password.isEmpty() || password.length() > 64) {
+        if (account == null || account <= 0 || name.isEmpty() || name.length() > 32
+                || password == null || password.isEmpty() || password.length() > 64) {
             return null;
         }
-        User user = userDao.getByName(name);
-        if (user == null || !PasswordUtils.matches(password, user.getPassword())) {
+        User user = userDao.getByAccount(account);
+        if (user == null || !name.equals(user.getName())
+                || !PasswordUtils.matches(password, user.getPassword())) {
             return null;
         }
         if (!PasswordUtils.isHashed(user.getPassword())) {
             userDao.updatePassword(user.getAccount(), PasswordUtils.hash(password));
         }
         return user;
+    }
+
+    /** 通过账号和用户名核验身份后设置新密码。原密码采用不可逆哈希，不能找回明文。 */
+    public void resetPassword(Integer account, String name, String newPassword, String confirmation) {
+        name = normalizeName(name);
+        if (account == null || account <= 0 || name.isEmpty() || name.length() > 32) {
+            throw new IllegalArgumentException("请输入正确的账号和用户名");
+        }
+        User user = userDao.getByAccount(account);
+        if (user == null || !name.equals(user.getName())) {
+            throw new IllegalArgumentException("账号与用户名不匹配");
+        }
+        validateNewPassword(newPassword, confirmation);
+        int updated = userDao.updatePassword(account, PasswordUtils.hash(newPassword));
+        if (updated != 1) {
+            throw new IllegalStateException("密码更新失败，请稍后重试");
+        }
+    }
+
+    private void validateNewPassword(String password, String confirmation) {
+        if (password == null || password.length() < 6 || password.length() > 64
+                || password.matches("[0-9]+|[a-z]+|[A-Z]+")) {
+            throw new IllegalArgumentException("密码须为6至64位，不能仅为纯数字或同一种大小写英文字母");
+        }
+        if (!password.equals(confirmation)) {
+            throw new IllegalArgumentException("两次密码输入不一致");
+        }
     }
 
     private String normalizeName(String name) {

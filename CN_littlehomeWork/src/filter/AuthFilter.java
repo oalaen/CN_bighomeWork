@@ -15,8 +15,8 @@ import java.util.Set;
 @WebFilter(urlPatterns = "/*")
 public class AuthFilter implements Filter {
     private static final Set<String> PUBLIC_PATHS = new HashSet<>(Arrays.asList(
-            "/login.html", "/login", "/register",
-            "/chat/css/login.css", "/chat/js/login.js", "/chat/js/gVerify.js"
+            "/login.html", "/login", "/register", "/recover-password.html", "/recover-password",
+            "/chat/css/login.css", "/chat/js/login.js", "/chat/js/recover-password.js", "/chat/js/gVerify.js"
     ));
 
     @Override

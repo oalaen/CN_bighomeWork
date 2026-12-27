@@ -20,10 +20,16 @@ public class LoginServlet extends HttpServlet {
             throws IOException {
         request.setCharacterEncoding("UTF-8");
         try {
-            User user = authService.login(request.getParameter("user"),
+            Integer account;
+            try {
+                account = Integer.valueOf(request.getParameter("account"));
+            } catch (NumberFormatException e) {
+                account = null;
+            }
+            User user = authService.login(account, request.getParameter("user"),
                     request.getParameter("pwd1"));
             if (user == null) {
-                JsonResponse.send(response, 401, 0, "用户名或密码错误", null);
+                JsonResponse.send(response, 401, 0, "账号、用户名或密码错误", null);
                 return;
             }
             SessionAuth.login(request, user);

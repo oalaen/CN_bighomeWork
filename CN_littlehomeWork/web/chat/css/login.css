@@ -44,3 +44,14 @@ span.mark {
 #registerFrm {
     display: none;
 }
+
+.hint {
+    color: #666;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+input[type="number"] {
+    width: 170px;
+    box-sizing: border-box;
+}

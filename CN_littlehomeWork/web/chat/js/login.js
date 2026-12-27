@@ -104,8 +104,10 @@ async function register(event) {
         });
 
         // 注册成功只表示后端已经完成数据库插入；用户仍需主动登录。
-        alert(result.msg || "注册成功，请登录。");
+        const assignedAccount = result.data && result.data.account;
+        alert((result.msg || "注册成功，请登录。") + (assignedAccount ? "\n您的账号是：" + assignedAccount + "\n请妥善保存。" : ""));
 
+        $("loginAccount").value = assignedAccount || "";
         $("loginUser").value = user;
         $("registerFrm").style.display = "none";
         $("loginFrm").style.display = "block";
@@ -146,11 +148,12 @@ $("toLoginBtn").addEventListener("click", function () {
 $("loginFrm").addEventListener("submit", async function (event) {
     event.preventDefault();
 
+    const account = $("loginAccount").value.trim();
     const user = $("loginUser").value.trim();
     const password = $("loginPwd").value;
 
-    if (!user || !password) {
-        alert("请输入用户名和密码。");
+    if (!account || !user || !password) {
+        alert("请输入账号、用户名和密码。");
         return;
     }
 
@@ -159,6 +162,7 @@ $("loginFrm").addEventListener("submit", async function (event) {
 
     try {
         const result = await postForm("login", {
+            account: account,
             user: user,
             pwd1: password
         });
@@ -179,4 +183,9 @@ $("loginFrm").addEventListener("submit", async function (event) {
     } finally {
         submitButton.disabled = false;
     }
+});
+
+// 跳转到独立的密码找回页面。
+$("toRecoverBtn").addEventListener("click", function () {
+    window.location.href = new URL("recover-password.html", window.location.href).toString();
 });
