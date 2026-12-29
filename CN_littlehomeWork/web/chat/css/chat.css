@@ -229,7 +229,8 @@ body {
     padding: 8px 12px;
     border-radius: 6px;
     background-color: #f1f2f3;
-    font-size: 14px;
+   /* font-size: 14px;*/
+    /*html新增字号调整*/
     line-height: 1.65;
     color: #18191c;
     word-break: break-word;
@@ -239,6 +240,30 @@ body {
     background-color: #00aeec;
     color: #fff;
 }
+.group-window {
+    padding: 8px 12px;
+    font-size: 12px;
+    color: #99a2aa;
+}
+.group-window {
+    width: 90%;
+    padding: 8px 12px 4px 24px;
+    font-size: 12px;
+    color: #99a2aa;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+#create-group-btn {
+    font-size: 16px;
+    line-height: 1;
+}
+#group-list .group-item {
+    padding: 10px 12px;
+    cursor: pointer;
+}
+#group-list .group-item:hover { background: #f1f2f3; }
+
 
 #chat-editor{
     display: flex;
@@ -315,4 +340,67 @@ body {
     border-color: #e3e5e7;
     color: #c9ccd0;
     cursor: default;
+}
+#font-family{
+    height: 24px;
+    border: 1px solid #ccd0d7;
+    border-radius:2px ;
+    color:#61666d;
+    background: white;
+    outline: none;
+}
+
+/* ==================== 邀请成员面板 ==================== */
+#invite-btn {
+    cursor: pointer;
+    font-size: 12px;
+    color: #00aeec;
+    margin-right: 10px;
+}
+#invite-panel {
+    position: fixed;
+    right: 24px;
+    top: 60px;
+    width: 220px;
+    max-height: 320px;
+    background: #fff;
+    border: 1px solid #e3e5e7;
+    border-radius: 6px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    z-index: 100;
+    overflow-y: auto;
+}
+.invite-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    font-size: 13px;
+    color: #18191c;
+    border-bottom: 1px solid #f1f2f3;
+}
+#invite-close {
+    cursor: pointer;
+    color: #99a2aa;
+    font-size: 16px;
+}
+#invite-list .invite-item {
+    padding: 10px 12px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+#invite-list .invite-item:hover {
+    background: #f1f2f3;
+}
+#invite-list .invite-add {
+    color: #00aeec;
+    font-size: 12px;
+}
+
+/* 气泡内文件下载链接 */
+.msg-bubble a.file-link {
+    color: #00aeec;
+    text-decoration: underline;
 }

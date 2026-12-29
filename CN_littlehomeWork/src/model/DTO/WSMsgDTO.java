@@ -11,6 +11,7 @@ public class WSMsgDTO {
     private String type; //消息类型：private_msg / group_msg / mark_read / get_private_history / get_group_history / success / error
     private int src_account;//发送方账号
     private int rcv_account;//接收方账号
+    private int group_id;//所属群组ID（群聊消息使用）
     private String content; //消息内容
     private Date chatTime;//发送时间,后端生成后返回给前端
     private String errorMsg;//错误信息（错误响应时使用）
@@ -61,6 +62,14 @@ public class WSMsgDTO {
 
     public void setRcv_account(int rcv_account) {
         this.rcv_account = rcv_account;
+    }
+
+    public int getGroup_id() {
+        return group_id;
+    }
+
+    public void setGroup_id(int group_id) {
+        this.group_id = group_id;
     }
 
     public String getContent() {

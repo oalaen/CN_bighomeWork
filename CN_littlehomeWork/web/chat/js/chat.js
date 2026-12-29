@@ -7,11 +7,17 @@ const myAccount = Number(sessionStorage.getItem("account") || 0);
 const myName = sessionStorage.getItem("name") || ("用户" + myAccount);
 
 let users = [];          // [{account, name, status}]
-const records = {};      // records[对方account] = [{from:'me'|'other', text, time}]
-const unread = {};       // unread[对方account] = 数字
-let activeId = null;     // 当前会话对方 account
+let groups = [];         // [{groupId, groupName}]
+let activeType = 'private'; // 当前会话类型：private=私聊，group=群聊
+const records = {};      // records[会话key] = [{from:'me'|'other', sender, text, time}]
+const unread = {};       // unread[会话key] = 数字
+let activeId = null;     // 当前会话：私聊为对方 account，群聊为 groupId
 let ws = null;
 let pendingHistory = null; // 当前等待的历史请求目标，避免快速切人时串数据
+
+// 群聊记录在 records/unread 里用 g_ 前缀做 key，避免和私聊 account 撞号
+function groupKey(groupId) { return 'g_' + groupId; }
+function currentKey() { return activeType === 'group' ? groupKey(activeId) : activeId; }
     function $(id) {
         return document.getElementById(id);
     }
@@ -42,6 +48,66 @@ function sidebarDisplay() {
     $('user-sidebar').innerHTML = sidebarHtml;
 
 
+}
+
+//渲染左侧群聊分组列表
+function renderGroups() {
+    let html = "";
+    groups.forEach(g => {
+        let n = unread[groupKey(g.groupId)] || 0;
+        let unreadHtml = n > 0 ? `<span class="unread-msg">${n > 99 ? "99+" : n}</span>` : "";
+        html += `<div data-id="${g.groupId}" class="group-item">
+                    <div class="username">${escaperHtml(g.groupName)}${unreadHtml}</div>
+                 </div>`;
+    });
+    $('group-list').innerHTML = html || `<div class="empty-tip" style="height:auto;padding:8px 12px;">暂无群聊</div>`;
+}
+
+//点击群聊，打开群会话并拉取群历史
+function openGroup(groupId) {
+    activeType = 'group';
+    activeId = groupId;
+    stopFlashTitle();
+    unread[groupKey(groupId)] = 0;
+    $('invite-btn').style.display = 'inline';
+    renderGroups();
+
+    const group = groups.find(g => g.groupId === groupId);
+    $('chat-title').textContent = group ? group.groupName : ("群聊" + groupId);
+
+    const input = $('msg-input');
+    input.disabled = false;
+    input.placeholder = "请输入群聊内容";
+    input.value = "";
+
+    $('message-list').innerHTML = `<div class="empty-tip">加载中…</div>`;
+    fetch(CTX + '/group?groupId=' + groupId)
+        .then(r => r.json())
+        .then(res => {
+            if (res.code !== 1) {
+                $('message-list').innerHTML = `<div class="empty-tip">${escaperHtml(res.msg || "历史记录加载失败")}</div>`;
+                return;
+            }
+            records[groupKey(groupId)] = (res.data || []).map(it => {
+                const p = parseMsg(it.chatContent);
+                return {
+                    from: it.src_account === myAccount ? 'me' : 'other',
+                    sender: it.src_account,
+                    text: p.text,
+                    file: p.file,
+                    time: it.chatTime
+                };
+            });
+            if (activeType === 'group' && activeId === groupId) renderMessages();
+        })
+        .catch(() => {
+            if (activeType === 'group' && activeId === groupId) {
+                $('message-list').innerHTML = `<div class="empty-tip">网络异常，群历史加载失败</div>`;
+            }
+        });
+
+    input.focus();
+    updateCounter();
 }
 
 //11.8更新
@@ -89,8 +155,11 @@ function getRecord(id) {
 
 //重点！点击用户头像打开对应会话！
 function openChat(account) {
+    activeType = 'private';
     activeId = account;
+    stopFlashTitle();
     unread[account] = 0;          // 你现在写的是 user.unread = 0，account 方案下要改
+    $('invite-btn').style.display = 'none';
     sidebarDisplay();
 
     const user = users.find(u => u.account === account);
@@ -138,7 +207,8 @@ function renderMessages() {
         box.innerHTML = `<div class="empty-tip">从左侧选择一个会话开始聊天</div>`;
         return;
     }
-    let list = getRecord(activeId);
+    const key = currentKey();
+    let list = getRecord(key);
     if (list.length === 0) {
         box.innerHTML = `<div class="empty-tip">还没有聊天记录，打个招呼吧</div>`;
         return;
@@ -155,12 +225,24 @@ function renderMessages() {
         }
 //换天了才插入一条新日期，同一天里连续几十条消息只显示一次日期。↑
         const isSelf = m.from === 'me';
-        //后端给的是 src_account
-        //这部分是ai写的，还完全没有弄明白
-        const who = isSelf ? myName : (users.find(u => u.account === activeId)?.name || "对方");
-        const account = isSelf ? myAccount : activeId;
+        //群聊/私聊统一按消息里的 sender（发送方账号）查昵称，查不到回退为“用户+账号”
+        const senderAcc = m.sender !== undefined ? m.sender : (isSelf ? myAccount : activeId);
+        const who = isSelf ? myName : (users.find(u => u.account === senderAcc)?.name || ("用户" + senderAcc));
+        const account = senderAcc;
         const av = `<div class="avatar" style="background:${avatarColor(account)}">${escaperHtml(who.slice(-2))}</div>`;
-        const bubble = `<div class="msg-bubble">${escaperHtml(m.text)}</div>`;
+
+        // 文件消息：渲染可点击下载链接；普通消息渲染纯文本
+        const parsed = parseMsg(m.text);
+        const file = m.file || parsed.file;
+        let bubbleInner;
+        if (file && file.path) {
+            const href = CTX + '/' + file.path;
+            const sizeText = file.size ? `<div class="file-size" style="font-size:12px;color:#99a2aa">${formatSize(file.size)}</div>` : '';
+            bubbleInner = `<a class="file-link" href="${href}" download="${escaperHtml(file.name)}">📎 ${escaperHtml(file.name)}</a>${sizeText}`;
+        } else {
+            bubbleInner = escaperHtml(parsed.text);
+        }
+        const bubble = `<div class="msg-bubble">${bubbleInner}</div>`;
 
         html += isSelf
             ? `<div class="msg-item self">${bubble}${av}</div>`
@@ -183,11 +265,101 @@ function loadUsers() {
             }
         });
 }
+//拉取当前用户所在的群列表
+function loadGroups() {
+    return fetch(CTX + '/groups')
+        .then(r => r.json())
+        .then(res => {
+            if (res.code === 1) {
+                groups = res.data || [];
+                renderGroups();
+            }
+        });
+}
+
+//新建群组：弹窗输入群名，调接口后刷新群列表
+function createGroup() {
+    const name = prompt("请输入新群名称：");
+    if (name === null) return; // 点了取消
+    const groupName = name.trim();
+    if (!groupName) {
+        alert("群名称不能为空");
+        return;
+    }
+    const body = new URLSearchParams();
+    body.append("groupName", groupName);
+    fetch(CTX + '/group/create', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: body.toString()
+    })
+        .then(r => r.json())
+        .then(res => {
+            if (res.code === 1) {
+                loadGroups();
+            } else {
+                alert(res.msg || "建群失败");
+            }
+        })
+        .catch(() => alert("网络异常，建群失败"));
+}
+
+//打开邀请成员面板：列出不在当前群的其他用户
+function openInvitePanel() {
+    if (activeType !== 'group') {
+        alert("仅群聊可以邀请成员");
+        return;
+    }
+    fetch(CTX + '/group/members?groupId=' + activeId)
+        .then(r => r.json())
+        .then(res => {
+            if (res.code !== 1) {
+                alert(res.msg || "群成员加载失败");
+                return;
+            }
+            const memberAccounts = (res.data || []).map(m => Number(m.account));
+            const candidates = users.filter(u => u.account !== myAccount && !memberAccounts.includes(u.account));
+            const list = $('invite-list');
+            if (candidates.length === 0) {
+                list.innerHTML = '<div class="invite-item" style="color:#99a2aa">没有可邀请的用户</div>';
+            } else {
+                list.innerHTML = candidates.map(u =>
+                    `<div class="invite-item" data-account="${u.account}">
+                        <span>${escaperHtml(u.name)}</span><span class="invite-add">邀请</span>
+                    </div>`).join('');
+            }
+            $('invite-panel').style.display = 'block';
+        })
+        .catch(() => alert("网络异常，群成员加载失败"));
+}
+
+function closeInvitePanel() {
+    $('invite-panel').style.display = 'none';
+}
 function formatTime(v) {
     const d = new Date(typeof v === 'number' ? v : String(v).replace(/-/g, '/'));
     if (isNaN(d.getTime())) return '';
     const p = n => (n < 10 ? "0" + n : "" + n);
     return p(d.getHours()) + ":" + p(d.getMinutes());
+}
+
+// 文件消息约定：content 以 [file] 开头，格式 [file]文件名|路径|大小
+// 解析出展示文本和文件对象；普通文本原样返回
+function parseMsg(raw) {
+    if (typeof raw === 'string' && raw.indexOf('[file]') === 0) {
+        const parts = raw.slice(6).split('|');
+        const file = { name: parts[0] || '文件', path: parts[1] || '', size: Number(parts[2] || 0) };
+        return { text: '📎 ' + file.name, file };
+    }
+    return { text: raw == null ? '' : String(raw), file: null };
+}
+
+// 文件大小格式化
+function formatSize(bytes) {
+    if (!bytes || bytes <= 0) return '';
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / 1024 / 1024).toFixed(1) + ' MB';
 }
 
 
@@ -203,48 +375,72 @@ function sendMessage() {
         return;
     }
     let input = $('msg-input');
-   // let content = input.value.trim();
-    //因为content这个变量没用到，下面判断语句用的text还未定义，所以修改
     const text=input.value.trim();
     if (!text) {
         return;
     }
-    //12.23 修改：这段旧逻辑会往数组里塞 {time: now} 这种只有时间的假记录，
-    //renderMessages 遍历到时 m.text 是 undefined，会渲染出一个写着 undefined 的气泡，
-    //而日期分隔已经由 renderMessages 里 dateStr !== lastDate 那段自动处理，整段注释掉
-    // let record = getRecord(activeId);
-    // let now = fullTimeLabel();
-    // //如果上一条时间分隔不是今天，补一行新的时间
-    // let lastTimeMsg = null;
-    // for (let i = record.length - 1; i >= 0; i--) {
-    //     if (record[i].time) {
-    //         lastTimeMsg = record[i];
-    //         break;
-    //     }
-    // }
-    // if (!lastTimeMsg || dateOf(lastTimeMsg.time) !== dateOf(now)) {
-    //     record.push({ time: now });
-    // }
     if (!ws || ws.readyState !== WebSocket.OPEN) {
         alert("连接已断开，请刷新页面");
         return;
     }
-    ws.send(JSON.stringify({
-        type: "private_msg",
-        rcv_account: activeId,
-        content: text
-    }));
 
-    //12.23 修改：record 和 getRecord(activeId) 是同一个数组引用，这句会让消息重复两条且缺 time，注释掉
-    // record.push({ from: 'me', text: text });
-//下面这一句叫本地乐观追加，暂未理解，保留一下
-    getRecord(activeId).push({ from: 'me', text: text, time: Date.now() });
+    const key = currentKey();
+    if (activeType === 'group') {
+        //群聊：走 WebSocket group_msg，后端入库后推给群内其他成员
+        ws.send(JSON.stringify({ type: "group_msg", group_id: activeId, content: text }));
+    } else {
+        //私聊：走 WebSocket private_msg
+        ws.send(JSON.stringify({ type: "private_msg", rcv_account: activeId, content: text }));
+    }
+
+    //本地乐观追加一条自己发的消息
+    getRecord(key).push({ from: 'me', sender: myAccount, text: text, time: Date.now() });
 
     input.value = "";
     updateCounter();
     renderMessages();
     input.focus();
 }
+
+//发送文件消息：把文件对象按约定编码进 content，复用现有私聊/群聊链路
+function sendFileMessage(fileObj) {
+    const key = currentKey();
+    const encoded = '[file]' + fileObj.name + '|' + fileObj.path + '|' + fileObj.size;
+    if (activeType === 'group') {
+        ws.send(JSON.stringify({ type: "group_msg", group_id: activeId, content: encoded }));
+    } else {
+        ws.send(JSON.stringify({ type: "private_msg", rcv_account: activeId, content: encoded }));
+    }
+    getRecord(key).push({
+        from: 'me',
+        sender: myAccount,
+        text: '📎 ' + fileObj.name,
+        file: fileObj,
+        time: Date.now()
+    });
+    renderMessages();
+}
+
+//选好文件后先上传到后端，成功再作为消息发出
+function uploadAndSend(file) {
+    if (!ws || ws.readyState !== WebSocket.OPEN) {
+        alert("连接已断开，请刷新页面");
+        return;
+    }
+    const fd = new FormData();
+    fd.append('file', file);
+    fetch(CTX + '/upload', { method: 'POST', body: fd })
+        .then(r => r.json())
+        .then(res => {
+            if (res.code === 1) {
+                sendFileMessage(res.data);
+            } else {
+                alert(res.msg || "文件上传失败");
+            }
+        })
+        .catch(() => alert("网络异常，文件上传失败"));
+}
+
 /* ==================== WebSocket ==================== */
 function connectWS() {
     const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
@@ -266,11 +462,16 @@ function connectWS() {
                 const target = pendingHistory;
                 if (target === null) return;
 
-                records[target] = list.map(it => ({
-                    from: it.src_account === myAccount ? 'me' : 'other',
-                    text: it.chatContent,
-                    time: it.chatTime
-                }));
+                records[target] = list.map(it => {
+                    const p = parseMsg(it.chatContent);
+                    return {
+                        from: it.src_account === myAccount ? 'me' : 'other',
+                        sender: it.src_account,
+                        text: p.text,
+                        file: p.file,
+                        time: it.chatTime
+                    };
+                });
                 pendingHistory = null;
 
                 if (activeId === target) renderMessages();
@@ -280,22 +481,51 @@ function connectWS() {
             case "private_msg": {
                 // 只有别人发给我的才会推过来
                 const from = msg.src_account;
+                const p = parseMsg(msg.content);
                 getRecord(from).push({
                     from: 'other',
-                    text: msg.content,
+                    sender: from,
+                    text: p.text,
+                    file: p.file,
                     time: msg.chatTime
                 });
 
-                if (from === activeId) {
+                if (from === activeId && activeType === 'private') {
                     renderMessages();
                     ws.send(JSON.stringify({ type: "mark_read", src_account: from }));
                 } else {
                     unread[from] = (unread[from] || 0) + 1;
+
                     // 会话不在当前列表里（新用户），刷新一下列表
                     if (!users.some(u => u.account === from)) {
                         loadUsers().then(sidebarDisplay);
                     }
                     sidebarDisplay();
+                    flashTitle();
+
+                }
+                break;
+            }
+
+            case "group_msg": {
+                // 群聊消息：推送给群内成员
+                const gid = msg.group_id;
+                const gkey = groupKey(gid);
+                const p = parseMsg(msg.content);
+                getRecord(gkey).push({
+                    from: msg.src_account === myAccount ? 'me' : 'other',
+                    sender: msg.src_account,
+                    text: p.text,
+                    file: p.file,
+                    time: msg.chatTime
+                });
+
+                if (activeType === 'group' && activeId === gid) {
+                    renderMessages();
+                } else {
+                    unread[gkey] = (unread[gkey] || 0) + 1;
+                    renderGroups();
+                    flashTitle();
                 }
                 break;
             }
@@ -327,6 +557,44 @@ $('user-sidebar').addEventListener('click', e => {
     }
     openChat(Number(item.dataset.id));
 });
+//左侧群聊列表点击委托
+$('group-list').addEventListener('click', e => {
+    let item = e.target.closest('.group-item');
+    if (!item) {
+        return;
+    }
+    openGroup(Number(item.dataset.id));
+});
+//新建群组按钮
+$('create-group-btn').addEventListener('click', createGroup);
+
+//邀请成员面板
+$('invite-btn').addEventListener('click', openInvitePanel);
+$('invite-close').addEventListener('click', closeInvitePanel);
+$('invite-list').addEventListener('click', e => {
+    const item = e.target.closest('.invite-item');
+    if (!item || !item.dataset.account) return;
+    const invitee = Number(item.dataset.account);
+    const body = new URLSearchParams();
+    body.append('groupId', activeId);
+    body.append('account', invitee);
+    fetch(CTX + '/group/invite', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: body.toString()
+    })
+        .then(r => r.json())
+        .then(res => {
+            if (res.code === 1) {
+                alert("已邀请入群");
+                closeInvitePanel();
+                openInvitePanel(); // 刷新候选列表
+            } else {
+                alert(res.msg || "邀请失败");
+            }
+        })
+        .catch(() => alert("网络异常，邀请失败"));
+});
 $('send-btn').addEventListener('click', sendMessage);
 $('msg-input').addEventListener('input', updateCounter);
 $('msg-input').addEventListener('keydown', e => {
@@ -340,14 +608,106 @@ window.addEventListener('beforeunload', () => {
     if (ws) ws.close();
 });
 
+                            //字体调整
+let currentFontSize=Number(localStorage.getItem('chatFontSize')||16);
+let currentFontFamily=localStorage.getItem('chatFontFamily')||'微软雅黑';
+let currentColor     = localStorage.getItem('chatFontColor')     || '#18191c';
+
+//只负责把当前字号/字体/颜色套到消息列表并写入本地缓存，不再在这里绑事件
+function applyFont(){
+    const list =$('message-list');
+    list.style.fontSize=currentFontSize+'px';
+    list.style.fontFamily=currentFontFamily;
+    list.style.color= currentColor;
+    localStorage.setItem('chatFontSize',currentFontSize);
+    localStorage.setItem('chatFontFamily',currentFontFamily);
+    localStorage.setItem('chatFontColor',currentColor);
+}
+
+//字体相关事件：只在这里绑定一次，避免重复 addEventListener 导致点一次跳多格
+//字体最大值为24，最小值为12
+$('font-size-minus').addEventListener('click',()=>{
+    if(currentFontSize>12){
+        currentFontSize--;
+        applyFont();
+    }
+});
+$('font-size-plus').addEventListener('click',()=>{
+   if(currentFontSize<24){
+       currentFontSize++;
+       applyFont();
+   }
+});
+$('font-family').addEventListener('change',()=> {
+    currentFontFamily = $('font-family').value;
+    applyFont();
+});
+$('font-color').addEventListener('click', () => $('font-color-picker').click());
+$('font-color-picker').addEventListener('input', e => {
+    currentColor = e.target.value;
+    applyFont();
+});
+                        //消息提醒
+let titleTimer=null;
+const  originalTitle=document.title;
+function flashTitle() {
+    if (titleTimer) return;
+    let dot = true;
+    titleTimer = setInterval(() => {
+        document.title = dot ? "● 新消息" : originalTitle;
+        dot = !dot;
+    }, 1000);
+}
+function stopFlashTitle() {
+    if (titleTimer) { clearInterval(titleTimer); titleTimer = null; }
+    document.title = originalTitle;
+}
+                    //截图保存
+async function screenshotMessageList() {
+    if (typeof html2canvas === "undefined") {
+        alert("截图库未加载，请检查网络或本地 html2canvas 脚本");
+        return;
+    }
+    const target = $('message-list');
+    try {
+        const canvas = await html2canvas(target, { backgroundColor: "#ffffff", scale: 2 });
+        const link = document.createElement("a");
+        link.download = "聊天记录_" + Date.now() + ".png";
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+    } catch (e) {
+        alert("截图失败：" + e.message);
+    }
+}
+
+$('tool-screenshot').addEventListener('click', screenshotMessageList);
+
+//文件传输：点📎选文件，选完上传并发送
+$('tool-file').addEventListener('click', () => {
+    if (activeId === null) {
+        alert("请先选择一个会话");
+        return;
+    }
+    $('file-input').click();
+});
+$('file-input').addEventListener('change', e => {
+    const f = e.target.files[0];
+    if (f) uploadAndSend(f);
+    e.target.value = ""; // 清空，允许重复选择同一个文件
+});
+
+
+
 //初始化
-//12.23 修改：原来只调了 sidebarDisplay()，导致 connectWS() 从没被调用、ws 永远是 null、
-//发送按钮永远灰着。这里补上登录校验 + 拉用户列表 + 建立 WebSocket 连接
+//12.23 修改：原来只调了 sidebarDisplay()，导致 connectWS() 从没被调用、ws 恒为 null、
+//发送按钮按不了。这里补上登录校验 + 拉用户列表 + 建立 WebSocket 连接
 if (!myAccount) {
     alert("登录信息丢失，请重新登录");
     location.replace("../login.html");
 } else {
     sidebarDisplay();
     loadUsers();
+    loadGroups();
     connectWS();
+    applyFont();
 }

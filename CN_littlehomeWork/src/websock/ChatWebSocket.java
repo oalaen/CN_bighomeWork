@@ -2,13 +2,17 @@ package websock;
 
 import com.alibaba.fastjson.JSON;
 import model.ChatMsg;
+import model.GroupMsg;
 import model.DTO.WSMsgDTO;
 import service.chatMsgService;
+import service.groupMsgService;
+import service.groupService;
 import service.userService;
 
 import javax.websocket.*;
 import javax.websocket.server.ServerEndpoint;
 import java.io.IOException;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -33,6 +37,8 @@ public class ChatWebSocket {
      */
     private final chatMsgService chatMsgService = new chatMsgService();
     private final userService userService = new userService();
+    private final groupMsgService groupMsgService = new groupMsgService();
+    private final groupService groupService = new groupService();
 
     /**
      * 连接建立成功时调用
@@ -107,6 +113,9 @@ public class ChatWebSocket {
                 case "private_msg":
                     handlePrivateMsg(session,myAccount,reqDTO);
                     break;
+                case "group_msg":
+                    handleGroupMsg(session,myAccount,reqDTO);
+                    break;
                 case "mark_read":
                     handleMarkRead(session,myAccount,reqDTO);
                     break;
@@ -152,6 +161,52 @@ public class ChatWebSocket {
         }catch(RuntimeException e){
             //Service抛出的校验异常，返回给前端
             sendError(session,e.getMessage());
+        }
+    }
+
+    /**
+     * 处理发送群聊消息：入库后推送给群内其他在线成员
+     */
+    private void handleGroupMsg(Session session, Integer srcAccount, WSMsgDTO reqDTO) {
+        Integer groupId = reqDTO.getGroup_id();
+        String content = reqDTO.getContent();
+        try {
+            if (groupId == null || groupId <= 0) {
+                throw new IllegalArgumentException("群组ID不合法");
+            }
+            if (content == null || content.trim().isEmpty()) {
+                throw new IllegalArgumentException("群聊内容不能为空");
+            }
+            if (!groupService.isMember(groupId, srcAccount)) {
+                throw new IllegalArgumentException("你不在该群中");
+            }
+
+            GroupMsg msg = new GroupMsg();
+            msg.setGroup_id(groupId);
+            msg.setSrc_account(srcAccount);
+            msg.setChatContent(content.trim());
+            msg.setChatTime(new Date());
+            msg.setUnread(0);
+            groupMsgService.sendGroupMsg(msg);
+
+            // 推送给群内其他在线成员（发送方本地已乐观追加，不再回推给自己）
+            WSMsgDTO pushDTO = new WSMsgDTO();
+            pushDTO.setType("group_msg");
+            pushDTO.setGroup_id(groupId);
+            pushDTO.setSrc_account(srcAccount);
+            pushDTO.setContent(msg.getChatContent());
+            pushDTO.setChatTime(msg.getChatTime());
+            for (Integer member : groupService.listMemberAccounts(groupId)) {
+                if (!member.equals(srcAccount)) {
+                    sendMessageToAccount(member, pushDTO);
+                }
+            }
+
+            WSMsgDTO successDTO = new WSMsgDTO();
+            successDTO.setType("success");
+            sendToSession(session, successDTO);
+        } catch (RuntimeException e) {
+            sendError(session, e.getMessage());
         }
     }
 

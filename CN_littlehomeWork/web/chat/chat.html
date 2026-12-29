@@ -20,6 +20,14 @@
         <div id="msg-content" class="msg-box-shadow clearfix">
             <div id="sidebar">
                 <div id="sidebar-window">最近消息</div>
+                <!-- 群聊分组 -->
+                <div id="group-sidebar">
+                    <div class="group-window">
+                        <span>群聊</span>
+                        <span class="tool-btn" id="create-group-btn" title="新建群组">＋</span>
+                    </div>
+                    <div id="group-list"></div>
+                </div>
                 <div id="user-sidebar">
                     
                 </div>
@@ -28,6 +36,7 @@
             <div id="content">
                 <div id="content-window">
                     <span id="chat-title">请选择会话</span>
+                    <span id="invite-btn" title="邀请成员入群" style="display:none">＋拉人</span>
                     <span id="chat-more" title="更多">⋮</span>
                 </div>
                 <div id="user-content">
@@ -37,7 +46,22 @@
                     <div id="chat-editor">
                         <div id="editor-tools">
                             <span class="tool-btn" id="tool-image" title="暂不支持发送图片">🖼</span>
-                            <span class="tool-btn" id="tool-emoji" title="插入表情">☺</span>
+                            <span class="tool-btn" id="tool-emoji" title="表情">☺</span>
+                            <span class="tool-btn" id="font-size-minus" title="减小字号">A-</span>
+                            <span class="tool-btn" id="font-size-plus" title="增大字号">A+</span>
+                            <span class="tool-btn" id="tool-screenshot" title="截图">📷</span>
+                            <span class="tool-btn" id="font-color" title="字体颜色">🫯</span>
+                            <input type="color" id="font-color-picker" value="#18191c" style="display:none">
+                            <span class="tool-btn" id="tool-file" title="文件传输">📎</span>
+                            <input type="file" id="file-input" style="display:none">
+                            <span class="tool-btn" id="tool-shake" title="窗口抖动">💫</span>
+
+                            <select id="font-family" title="切换字体">
+                                <option value="inherit">默认字体</option>
+                                <option value="Microsoft YaHei, sans-serif">微软雅黑</option>
+                                <option value="SimSun, serif">宋体</option>
+                                <option value="KaiTi, serif">楷体</option>
+                            </select>
                         </div>
                         <textarea id="msg-input" maxlength="500" placeholder="请先选择一个会话" disabled></textarea>
                         <div id="editor-footer">
@@ -52,6 +76,16 @@
     </div>
 
     </div>
+    <!-- 邀请成员面板 -->
+    <div id="invite-panel" style="display:none">
+        <div class="invite-head">
+            <span>邀请成员入群</span>
+            <span id="invite-close" title="关闭">×</span>
+        </div>
+        <div id="invite-list"></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
     <script src="./js/chat.js"></script>
 </body>
 
