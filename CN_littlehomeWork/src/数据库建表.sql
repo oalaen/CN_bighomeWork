@@ -13,6 +13,10 @@ CREATE TABLE IF NOT EXISTS `user` (
     `status` TINYINT DEFAULT 0 COMMENT '在线状态：0=下线，1=在线'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户表';
 
+-- 新加入的用户不能用户名重复
+ALTER TABLE `user` ADD UNIQUE KEY uk_user_name (name);
+
+
 -- 3. 创建好友历史消息表 ChatMsg
 CREATE TABLE IF NOT EXISTS `chatMsg` (
     `id` INT PRIMARY KEY AUTO_INCREMENT COMMENT '消息记录主键',
