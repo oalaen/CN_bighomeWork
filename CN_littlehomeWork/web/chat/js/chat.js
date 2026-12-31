@@ -70,6 +70,8 @@ function openGroup(groupId) {
     stopFlashTitle();
     unread[groupKey(groupId)] = 0;
     $('invite-btn').style.display = 'inline';
+    $('member-btn').style.display = 'inline';
+    closeMemberPanel();
     renderGroups();
 
     const group = groups.find(g => g.groupId === groupId);
@@ -160,6 +162,8 @@ function openChat(account) {
     stopFlashTitle();
     unread[account] = 0;          // 你现在写的是 user.unread = 0，account 方案下要改
     $('invite-btn').style.display = 'none';
+    $('member-btn').style.display = 'none';
+    closeMemberPanel();
     sidebarDisplay();
 
     const user = users.find(u => u.account === account);
@@ -335,6 +339,54 @@ function openInvitePanel() {
 
 function closeInvitePanel() {
     $('invite-panel').style.display = 'none';
+}
+
+//打开群成员面板：列出当前群的成员、身份和在线状态
+function openMemberPanel() {
+    if (activeType !== 'group') {
+        alert("仅群聊可以查看成员");
+        return;
+    }
+    fetch(CTX + '/group/members?groupId=' + activeId)
+        .then(r => r.json())
+        .then(res => {
+            if (res.code !== 1) {
+                alert(res.msg || "群成员加载失败");
+                return;
+            }
+            const members = res.data || [];
+            const group = groups.find(g => g.groupId === activeId);
+            $('member-panel-title').textContent =
+                (group ? group.groupName : "群聊") + "（" + members.length + "人）";
+
+            const list = $('member-list');
+            if (members.length === 0) {
+                list.innerHTML = '<div class="panel-empty">暂无成员</div>';
+            } else {
+                list.innerHTML = members.map(m => {
+                    const acc = Number(m.account);
+                    const isSelf = acc === myAccount;
+                    const isOwner = Number(m.role) === 1;
+                    //在线状态取自用户列表（0=下线，1=在线）；自己一定在线
+                    const u = users.find(x => x.account === acc);
+                    const online = isSelf ? true : (u && u.status === 1);
+                    const name = escaperHtml(m.name || ("用户" + acc)) + (isSelf ? "（我）" : "");
+                    const role = isOwner ? '<span class="member-role">群主</span>' : '';
+                    const state = `<span class="member-state">${online ? "在线" : "离线"}</span>`;
+                    return `<div class="member-item">
+                                <span>${name}${role}</span>${state}
+                            </div>`;
+                }).join('');
+            }
+            //两个浮层不要叠在一起
+            $('invite-panel').style.display = 'none';
+            $('member-panel').style.display = 'block';
+        })
+        .catch(() => alert("网络异常，群成员加载失败"));
+}
+
+function closeMemberPanel() {
+    $('member-panel').style.display = 'none';
 }
 function formatTime(v) {
     const d = new Date(typeof v === 'number' ? v : String(v).replace(/-/g, '/'));
@@ -533,6 +585,11 @@ function connectWS() {
             case "success":
                 break;
 
+            case "shake":
+                //收到对方发来的窗口抖动
+                shakeMain();
+                break;
+
             case "error":
                 alert(msg.errorMsg || "操作失败");
                 break;
@@ -571,6 +628,9 @@ $('create-group-btn').addEventListener('click', createGroup);
 //邀请成员面板
 $('invite-btn').addEventListener('click', openInvitePanel);
 $('invite-close').addEventListener('click', closeInvitePanel);
+//群成员面板
+$('member-btn').addEventListener('click', openMemberPanel);
+$('member-close').addEventListener('click', closeMemberPanel);
 $('invite-list').addEventListener('click', e => {
     const item = e.target.closest('.invite-item');
     if (!item || !item.dataset.account) return;
@@ -611,17 +671,14 @@ window.addEventListener('beforeunload', () => {
                             //字体调整
 let currentFontSize=Number(localStorage.getItem('chatFontSize')||16);
 let currentFontFamily=localStorage.getItem('chatFontFamily')||'微软雅黑';
-let currentColor     = localStorage.getItem('chatFontColor')     || '#18191c';
 
-//只负责把当前字号/字体/颜色套到消息列表并写入本地缓存，不再在这里绑事件
+//只负责把当前字号/字体套到消息列表并写入本地缓存，不再在这里绑事件
 function applyFont(){
     const list =$('message-list');
     list.style.fontSize=currentFontSize+'px';
     list.style.fontFamily=currentFontFamily;
-    list.style.color= currentColor;
     localStorage.setItem('chatFontSize',currentFontSize);
     localStorage.setItem('chatFontFamily',currentFontFamily);
-    localStorage.setItem('chatFontColor',currentColor);
 }
 
 //字体相关事件：只在这里绑定一次，避免重复 addEventListener 导致点一次跳多格
@@ -642,10 +699,35 @@ $('font-family').addEventListener('change',()=> {
     currentFontFamily = $('font-family').value;
     applyFont();
 });
-$('font-color').addEventListener('click', () => $('font-color-picker').click());
-$('font-color-picker').addEventListener('input', e => {
-    currentColor = e.target.value;
-    applyFont();
+
+// ==================== 气泡颜色 ====================
+// 改为调整「自己发送的气泡」背景色；文字颜色按背景明暗自动取黑/白，保证可读
+let currentBubbleColor = localStorage.getItem('chatBubbleColor') || '#00aeec';
+
+//根据背景色的亮度决定文字用黑还是白（亮度公式 W3C 相对亮度近似）
+function readableTextColor(hex) {
+    const c = hex.replace('#', '');
+    if (c.length !== 6) return '#ffffff';
+    const r = parseInt(c.substring(0, 2), 16);
+    const g = parseInt(c.substring(2, 4), 16);
+    const b = parseInt(c.substring(4, 6), 16);
+    const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    return luminance > 0.7 ? '#18191c' : '#ffffff';
+}
+
+function applyBubbleColor() {
+    //用 CSS 变量驱动，改一次即可作用到所有已渲染/后续渲染的自发气泡
+    document.documentElement.style.setProperty('--bubble-color', currentBubbleColor);
+    document.documentElement.style.setProperty('--bubble-text', readableTextColor(currentBubbleColor));
+    localStorage.setItem('chatBubbleColor', currentBubbleColor);
+    const picker = $('bubble-color-picker');
+    if (picker) picker.value = currentBubbleColor;
+}
+
+$('bubble-color').addEventListener('click', () => $('bubble-color-picker').click());
+$('bubble-color-picker').addEventListener('input', e => {
+    currentBubbleColor = e.target.value;
+    applyBubbleColor();
 });
                         //消息提醒
 let titleTimer=null;
@@ -710,4 +792,34 @@ if (!myAccount) {
     loadGroups();
     connectWS();
     applyFont();
+    applyBubbleColor();
 }
+function shakeMain() {
+    const main = $('main');
+    main.classList.remove('shake');
+    void main.offsetWidth;   // 强制重排，让连续抖动能重新触发
+    main.classList.add('shake');
+    //动画结束后移除类名，避免影响后续布局
+    main.addEventListener('animationend', function handler() {
+        main.classList.remove('shake');
+        main.removeEventListener('animationend', handler);
+    });
+}
+
+//窗口抖动：本地抖一下，同时通过 WebSocket 通知对方一起抖
+function sendShake() {
+    if (activeId === null) {
+        alert("请先选择一个会话");
+        return;
+    }
+    shakeMain();
+    if (!ws || ws.readyState !== WebSocket.OPEN) {
+        return;
+    }
+    if (activeType === 'group') {
+        ws.send(JSON.stringify({ type: "shake", group_id: activeId }));
+    } else {
+        ws.send(JSON.stringify({ type: "shake", rcv_account: activeId }));
+    }
+}
+$('tool-shake').addEventListener('click', sendShake);

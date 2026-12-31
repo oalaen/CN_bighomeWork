@@ -1,20 +1,101 @@
-form {
+/*form {
     margin: 0 auto;
     padding: 0 20px;
     border: 1px solid red;
     width: 300px;
+}*/
+
+:root {
+    /* —— 色板 —— */
+    --bg: #EDF3FC;
+    --panel: #FFFFFF;
+    --panel-2: #F7FAFF;
+    --ink: #0A1B33;
+    --ink-2: #33456B;
+    --muted: #7A8AAE;
+    --line: #0A1B33;
+    --line-soft: #CBD9F2;
+    --blue: #1D5BFF;
+    --blue-dk: #0A38C4;
+    --blue-lt: #EAF1FF;
+    --cyan: #3FD2FF;
+
+    --px: 2px;
+    --shadow: 6px 6px 0 rgba(10, 27, 51, .10);
+    --shadow-sm: 3px 3px 0 rgba(10, 27, 51, .16);
+    --shadow-focus: 3px 3px 0 rgba(29, 91, 255, .18);
+
+    --font: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Source Han Sans SC", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", "Courier New", Consolas, "Lucida Console", monospace;
+
+    --ease: cubic-bezier(.35, .9, .3, 1);
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
 }
 
 .center {
     text-align: center;
 }
-
+body {
+    min-height: 100vh;
+    margin: 0;
+    padding: 60px 24px 80px;
+    font-family: var(--font);
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--ink);
+    background-color: var(--bg);
+    background-image:
+            linear-gradient(rgba(29, 91, 255, .07) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(29, 91, 255, .07) 1px, transparent 1px),
+            linear-gradient(rgba(29, 91, 255, .04) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(29, 91, 255, .04) 1px, transparent 1px);
+    background-size: 40px 40px, 40px 40px, 8px 8px, 8px 8px;
+    background-position: -1px -1px, -1px -1px, -1px -1px, -1px -1px;
+    background-attachment: fixed;
+}
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: radial-gradient(880px 420px at 50% 0%, #FFFFFF 0%, rgba(255, 255, 255, 0) 68%);
+}
+/*
 div {
     margin: 10px 0;
+}*/
+.tabs {
+    display: flex;
+    gap: 12px;
+    margin: 24px 0 12px;
+    padding: 0;
+    background: none;
+    border: 0;
 }
-
 .btn {
     width: 60px;
+    flex: 1 1 0;
+    min-width: 108px;
+    height: 44px;
+    padding: 0 14px;
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: var(--ink);
+    background: var(--panel);
+    border: var(--px) solid var(--line);
+    border-radius: 0;
+    box-shadow: 4px 4px 0 var(--line);
+    cursor: pointer;
+    transition: transform .12s var(--ease), box-shadow .12s var(--ease),
+    background .15s var(--ease), color .15s var(--ease), border-color .15s var(--ease);
 }
 
 label {
@@ -30,6 +111,9 @@ label {
     width: 100px;
     height: 40px;
     padding-left: 10px;
+    box-shadow: 0 0 0 2px var(--line-soft);
+    overflow: hidden;
+    cursor: pointer;
 }
 
 span {
@@ -44,14 +128,194 @@ span.mark {
 #registerFrm {
     display: none;
 }
-
-.hint {
-    color: #666;
-    font-size: 13px;
-    line-height: 1.6;
+.auth-wrap {
+    display: block;
+    margin: 0;
+    padding: 0;
 }
 
+.auth-card,
+#registerFrm {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 440px;
+    margin: 0 auto;
+    padding: 34px 32px 30px;
+    background: var(--panel);
+    border: var(--px) solid var(--line);
+    border-radius: 0;
+    box-shadow: var(--shadow);
+}
+.auth-card::before,
+.auth-card::after,
+#registerFrm::before,
+#registerFrm::after {
+    content: "";
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--blue);
+    pointer-events: none;
+}
+
+.auth-card::before,
+#registerFrm::before {
+    top: -2px;
+    left: -2px;
+    border-right: 0;
+    border-bottom: 0;
+}
+
+.auth-card::after,
+#registerFrm::after {
+    right: -2px;
+    bottom: -2px;
+    border-top: 0;
+    border-left: 0;
+}
+.auth-card h2,
+#registerFrm h2 {
+    margin: 0 0 24px;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    text-align: center;
+    color: var(--ink);
+}
+.auth-card>div,
+#registerFrm>div {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.auth-card>div:last-child,
+#registerFrm>div:last-child {
+    margin-bottom: 0;
+}
+
+/* 说明条整行显示 */
+.auth-card>div.hint,
+#registerFrm>div.hint {
+    display: block;
+}
+
+/* 按钮行居中 */
+.auth-card>div.center,
+#registerFrm>div.center {
+    justify-content: center;
+}
+
+/* 按钮组：覆盖上面统一的 16px 行间距 */
+.auth-card>.tabs,
+#registerFrm>.tabs {
+    display: flex;
+    gap: 12px;
+    margin: 24px 0 12px;
+    padding: 0;
+}
+
+#registerFrm>div.vcode>div {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+label {
+    display: inline-block;
+    flex: 0 0 80px;
+    width: 80px;
+    font-size: 13px;
+    letter-spacing: 1px;
+    text-align: right;
+    color: var(--ink-2);
+}
+
+.hint {
+    margin-bottom: 18px;
+    padding: 9px 12px;
+    color: var(--ink-2);
+    background: var(--blue-lt);
+    font-size: 13px;
+    line-height: 1.6;
+    border-left: 3px solid var(--blue);
+}
+input[type="text"],
+input[type="password"],
 input[type="number"] {
-    width: 170px;
-    box-sizing: border-box;
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    height: 42px;
+    padding: 0 14px;
+    font-family: var(--font);
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--panel-2);
+    border: var(--px) solid var(--line-soft);
+    border-radius: 0;
+    outline: none;
+    transition: border-color .15s var(--ease), background .15s var(--ease),
+    box-shadow .15s var(--ease);
+}
+input[type="text"]:focus,
+input[type="password"]:focus,
+input[type="number"]:focus {
+    background: #FFFFFF;
+    border-color: var(--blue);
+    box-shadow: var(--shadow-focus);
+}
+
+input::placeholder {
+    font-size: 13px;
+    letter-spacing: .5px;
+    color: #9AA8C2;
+}
+/*登录注册的按钮*/
+#loginBtn,
+input[name="registerBtn"] {
+    color: #FFFFFF;
+    background: var(--blue);
+    border-color: var(--blue-dk);
+    box-shadow: 4px 4px 0 var(--blue-dk);
+}
+
+#loginBtn:hover,
+input[name="registerBtn"]:hover {
+    background: var(--blue-dk);
+    border-color: var(--blue-dk);
+    box-shadow: 5px 5px 0 var(--blue-dk);
+}
+
+#loginBtn:active,
+input[name="registerBtn"]:active {
+    box-shadow: 1px 1px 0 var(--blue-dk);
+}
+
+#wp,
+#mp,
+#sp {
+    flex: 0 0 auto;
+    min-width: 36px;
+    padding: 1px 8px;
+    font-size: 12px;
+    line-height: 18px;
+    text-align: center;
+    color: var(--muted);
+    background: var(--panel-2);
+    border: var(--px) solid var(--line-soft);
+    border-radius: 0;
+    transition: all .15s var(--ease);
+}
+
+#wp.mark,
+#mp.mark,
+#sp.mark {
+    color: #FFFFFF;
+    background: var(--blue);
+    border-color: var(--blue-dk);
 }

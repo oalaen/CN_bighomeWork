@@ -116,6 +116,9 @@ public class ChatWebSocket {
                 case "group_msg":
                     handleGroupMsg(session,myAccount,reqDTO);
                     break;
+                case "shake":
+                    handleShake(session,myAccount,reqDTO);
+                    break;
                 case "mark_read":
                     handleMarkRead(session,myAccount,reqDTO);
                     break;
@@ -205,6 +208,40 @@ public class ChatWebSocket {
             WSMsgDTO successDTO = new WSMsgDTO();
             successDTO.setType("success");
             sendToSession(session, successDTO);
+        } catch (RuntimeException e) {
+            sendError(session, e.getMessage());
+        }
+    }
+
+    /**
+     * 处理窗口抖动：把抖动事件转发给对方（私聊）或群内其他成员（群聊）
+     * 抖动人自己的窗口由前端本地抖动，后端只负责转发
+     */
+    private void handleShake(Session session, Integer srcAccount, WSMsgDTO reqDTO) {
+        try {
+            Integer groupId = reqDTO.getGroup_id();
+            WSMsgDTO pushDTO = new WSMsgDTO();
+            pushDTO.setType("shake");
+            pushDTO.setSrc_account(srcAccount);
+
+            if (groupId != null && groupId > 0) {
+                if (!groupService.isMember(groupId, srcAccount)) {
+                    throw new IllegalArgumentException("你不在该群中");
+                }
+                pushDTO.setGroup_id(groupId);
+                for (Integer member : groupService.listMemberAccounts(groupId)) {
+                    if (!member.equals(srcAccount)) {
+                        sendMessageToAccount(member, pushDTO);
+                    }
+                }
+            } else {
+                int rcvAccount = reqDTO.getRcv_account();
+                if (rcvAccount <= 0) {
+                    throw new IllegalArgumentException("接收方账号不合法");
+                }
+                pushDTO.setRcv_account(rcvAccount);
+                sendMessageToAccount(rcvAccount, pushDTO);
+            }
         } catch (RuntimeException e) {
             sendError(session, e.getMessage());
         }
