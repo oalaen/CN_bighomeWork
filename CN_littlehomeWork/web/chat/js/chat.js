@@ -744,25 +744,163 @@ function stopFlashTitle() {
     if (titleTimer) { clearInterval(titleTimer); titleTimer = null; }
     document.title = originalTitle;
 }
-                    //截图保存
-async function screenshotMessageList() {
+                    //截图保存（手动拉框选区，类似 QQ 截图）
+let shotState = null; // 截图会话状态：{canvas, ratio, overlay, sel, startX, startY, dragging, rect}
+
+async function startScreenshot() {
     if (typeof html2canvas === "undefined") {
         alert("截图库未加载，请检查网络或本地 html2canvas 脚本");
         return;
     }
-    const target = $('message-list');
+    if (shotState) return; // 已经在截图流程中，避免重复叠加遮罩
+
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+
+    //1. 先把当前可视区域渲染成一张图（只截视口，避免滚动坐标换算）
+    let canvas;
     try {
-        const canvas = await html2canvas(target, { backgroundColor: "#ffffff", scale: 2 });
-        const link = document.createElement("a");
-        link.download = "聊天记录_" + Date.now() + ".png";
-        link.href = canvas.toDataURL("image/png");
-        link.click();
+        canvas = await html2canvas(document.documentElement, {
+            backgroundColor: "#ffffff",
+            scale: window.devicePixelRatio || 1, //高分屏保持清晰
+            x: window.scrollX,
+            y: window.scrollY,
+            width: vw,
+            height: vh,
+            windowWidth: vw,
+            windowHeight: vh,
+            logging: false
+        });
     } catch (e) {
         alert("截图失败：" + e.message);
+        return;
+    }
+
+    const ratio = canvas.width / vw; //截图缩放比：裁剪时用它把 CSS 像素换算成图片像素
+
+    //2. 用这张图当全屏背景，做出"画面冻结"的效果
+    const overlay = document.createElement("div");
+    overlay.id = "shot-overlay";
+    overlay.style.cssText = "position:fixed;left:0;top:0;width:" + vw + "px;height:" + vh + "px;" +
+        "z-index:99999;cursor:crosshair;user-select:none;" +
+        "background:url(" + canvas.toDataURL("image/png") + ") 0 0 / " + vw + "px " + vh + "px no-repeat;";
+
+    //3. 选区框
+    const sel = document.createElement("div");
+    sel.style.cssText = "position:absolute;display:none;box-sizing:border-box;" +
+        "border:1px solid #00aeec;background:rgba(0,174,236,0.15);";
+    overlay.appendChild(sel);
+
+    //4. 操作提示
+    const tip = document.createElement("div");
+    tip.style.cssText = "position:absolute;left:50%;top:16px;transform:translateX(-50%);" +
+        "padding:6px 14px;background:rgba(0,0,0,0.72);color:#fff;font-size:13px;border-radius:4px;" +
+        "white-space:nowrap;";
+    tip.textContent = "按住鼠标拖动框选区域，松开即保存；按 Esc 取消";
+    overlay.appendChild(tip);
+
+    document.body.appendChild(overlay);
+    shotState = {canvas: canvas, ratio: ratio, overlay: overlay, sel: sel,
+        startX: 0, startY: 0, dragging: false, rect: null};
+
+    overlay.addEventListener("mousedown", onShotDown);
+    overlay.addEventListener("mousemove", onShotMove);
+    window.addEventListener("mouseup", onShotUp);
+    document.addEventListener("keydown", onShotKey);
+}
+
+//按下：记录起点
+function onShotDown(e) {
+    if (!shotState) return;
+    const box = shotState.overlay.getBoundingClientRect();
+    shotState.startX = e.clientX - box.left;
+    shotState.startY = e.clientY - box.top;
+    shotState.dragging = true;
+    shotState.rect = null;
+
+    const sel = shotState.sel;
+    sel.style.display = "block";
+    sel.style.left = shotState.startX + "px";
+    sel.style.top = shotState.startY + "px";
+    sel.style.width = "0px";
+    sel.style.height = "0px";
+    e.preventDefault(); //防止拖动时选中文字
+}
+
+//拖动：实时更新选区（支持反向拖：从右下往左上）
+function onShotMove(e) {
+    if (!shotState || !shotState.dragging) return;
+    const box = shotState.overlay.getBoundingClientRect();
+    const curX = Math.max(0, Math.min(e.clientX - box.left, box.width));
+    const curY = Math.max(0, Math.min(e.clientY - box.top, box.height));
+
+    const x = Math.min(curX, shotState.startX);
+    const y = Math.min(curY, shotState.startY);
+    const w = Math.abs(curX - shotState.startX);
+    const h = Math.abs(curY - shotState.startY);
+
+    shotState.sel.style.left = x + "px";
+    shotState.sel.style.top = y + "px";
+    shotState.sel.style.width = w + "px";
+    shotState.sel.style.height = h + "px";
+    shotState.rect = {x: x, y: y, w: w, h: h};
+}
+
+//松开：裁剪并下载
+function onShotUp() {
+    if (!shotState || !shotState.dragging) return;
+    shotState.dragging = false;
+
+    const r = shotState.rect;
+    if (!r || r.w < 5 || r.h < 5) {
+        //框太小，视为误触，直接取消
+        cleanupScreenshot();
+        return;
+    }
+    cropAndDownload(r);
+    cleanupScreenshot();
+}
+
+//从整页截图里裁出选区，存成 PNG 下载到本地
+function cropAndDownload(r) {
+    const src = shotState.canvas;
+    const ratio = shotState.ratio;
+
+    const sx = Math.round(r.x * ratio);
+    const sy = Math.round(r.y * ratio);
+    const sw = Math.round(r.w * ratio);
+    const sh = Math.round(r.h * ratio);
+
+    const out = document.createElement("canvas");
+    out.width = sw;
+    out.height = sh;
+    out.getContext("2d").drawImage(src, sx, sy, sw, sh, 0, 0, sw, sh);
+
+    const link = document.createElement("a");
+    link.download = "截图_" + Date.now() + ".png";
+    link.href = out.toDataURL("image/png");
+    link.click();
+}
+
+//按 Esc 取消截图
+function onShotKey(e) {
+    if (e.key === "Escape") {
+        cleanupScreenshot();
     }
 }
 
-$('tool-screenshot').addEventListener('click', screenshotMessageList);
+//清场：移除遮罩和所有临时监听器
+function cleanupScreenshot() {
+    if (!shotState) return;
+    shotState.overlay.removeEventListener("mousedown", onShotDown);
+    shotState.overlay.removeEventListener("mousemove", onShotMove);
+    window.removeEventListener("mouseup", onShotUp);
+    document.removeEventListener("keydown", onShotKey);
+    shotState.overlay.remove();
+    shotState = null;
+}
+
+$('tool-screenshot').addEventListener('click', startScreenshot);
 
 //文件传输：点📎选文件，选完上传并发送
 $('tool-file').addEventListener('click', () => {
