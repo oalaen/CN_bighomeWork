@@ -1,0 +1,431 @@
+/* ==================== 在线用户监控页样式 ==================== */
+/* 配色沿用聊天页：浅蓝背景 + 白色卡片 + #00aeec 点缀 */
+
+* {
+    padding: 0px;
+    margin: 0px;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: rgb(204, 235, 245);
+    font-family: "Microsoft YaHei", "微软雅黑", sans-serif;
+    color: #61666d;
+}
+
+.box-shadow {
+    background: #ffffff;
+    border-radius: 5px;
+    box-shadow: 0px 2px 3px 1px rgba(0, 0, 0, 0.15);
+}
+
+#monitor {
+    width: 1003px;
+    margin: auto;
+    padding: 10px 0 0 0;
+}
+
+/* ==================== 顶栏 ==================== */
+#monitor-header {
+    height: 42px;
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    font-size: 13px;
+}
+
+#header-title {
+    font-size: 15px;
+    color: #18191c;
+    margin-right: 14px;
+}
+
+#conn-state {
+    font-size: 12px;
+}
+
+/* 顶栏的"当前身份"：登录身份不是 admin 时靠它一眼看出来 */
+#who-am-i {
+    font-size: 12px;
+    color: #99a2aa;
+    margin-right: 14px;
+}
+
+#conn-state.on {
+    color: #2ecc55;
+}
+
+#conn-state.off {
+    color: #b0b4b9;
+}
+
+#header-time {
+    margin-left: auto;
+    margin-right: 16px;
+    font-size: 12px;
+    color: #99a2aa;
+    font-family: Consolas, monospace;
+}
+
+#refresh-btn {
+    font-size: 12px;
+    color: #00aeec;
+    cursor: pointer;
+    margin-right: 16px;
+}
+
+#refresh-btn:hover {
+    text-decoration: underline;
+}
+
+/* 顶栏"系统通知"按钮 */
+#notice-btn {
+    font-size: 12px;
+    color: #00aeec;
+    cursor: pointer;
+    margin-right: 16px;
+}
+
+#notice-btn:hover {
+    text-decoration: underline;
+}
+
+#back-chat {
+    font-size: 12px;
+    color: #00aeec;
+    text-decoration: none;
+}
+
+/* ==================== 主体：左宽右窄 ==================== */
+#monitor-body {
+    display: flex;
+    gap: 10px;
+    margin: 10px 0;
+    /* 视口减去顶栏和上下留白，两个模块等高 */
+    height: calc(100vh - 74px);
+    min-height: 440px;
+}
+
+/* 左模块：占满剩余宽度（宽），保证一行放得下完整信息 */
+#event-panel {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* 右模块：固定窄宽度，内部上下两块 */
+#user-panel {
+    flex: 0 0 288px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+}
+
+#online-panel,
+#offline-panel {
+    flex: 1 1 50%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* ==================== 面板头 ==================== */
+.panel-head {
+    flex: 0 0 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    font-size: 13px;
+    color: #18191c;
+    border-bottom: 1px solid #61666d2e;
+}
+
+.panel-count {
+    font-size: 12px;
+    color: #99a2aa;
+}
+
+/* ==================== 左模块：事件列表 ==================== */
+#event-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 6px 0;
+}
+
+.event-item {
+    display: flex;
+    align-items: center;
+    height: 32px;
+    padding: 0 14px;
+    font-size: 13px;
+    /* 关键：不换行，一条事件就是完整的一行 */
+    white-space: nowrap;
+    overflow: hidden;
+    border-left: 3px solid transparent;
+}
+
+.event-item:hover {
+    background: #f5f6f7;
+}
+
+/* 刚推过来的那条：淡入一下，让人一眼看到"实时" */
+.event-item.flash {
+    animation: fadeIn 0.6s ease-out;
+}
+
+@keyframes fadeIn {
+    from {
+        background: #e8f7ff;
+        opacity: 0;
+    }
+
+    to {
+        background: transparent;
+        opacity: 1;
+    }
+}
+
+.event-time {
+    flex: 0 0 68px;
+    color: #99a2aa;
+    font-family: Consolas, monospace;
+    font-size: 12px;
+}
+
+/* 上线/下线标签 */
+.event-tag {
+    flex: 0 0 46px;
+    margin-right: 8px;
+    text-align: center;
+    font-size: 11px;
+    line-height: 18px;
+    border-radius: 3px;
+}
+
+.event-tag.in {
+    color: #1d9e49;
+    background: rgba(46, 204, 85, 0.12);
+}
+
+.event-tag.out {
+    color: #7c848c;
+    background: rgba(154, 160, 166, 0.15);
+}
+
+.event-name {
+    flex: 0 0 auto;
+    color: #18191c;
+    margin-right: 10px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.event-extra {
+    margin-left: auto;
+    color: #99a2aa;
+    font-size: 12px;
+    padding-left: 12px;
+}
+
+/* ==================== 右模块：用户列表 ==================== */
+.user-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 4px 0;
+}
+
+.user-item {
+    display: flex;
+    align-items: center;
+    height: 34px;
+    padding: 0 12px;
+    font-size: 13px;
+    color: #18191c;
+}
+
+.user-item:hover {
+    background: #f5f6f7;
+}
+
+/* 圆点：在线绿色，离线灰色 */
+.dot {
+    flex: 0 0 9px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    margin-right: 9px;
+}
+
+.dot.online {
+    background-color: #2ecc55;
+    box-shadow: 0 0 0 3px rgba(46, 204, 85, 0.15);
+}
+
+.dot.offline {
+    background-color: #b0b4b9;
+}
+
+.user-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.user-account {
+    margin-left: auto;
+    padding-left: 8px;
+    font-size: 11px;
+    color: #99a2aa;
+}
+
+.empty-tip {
+    height: 100%;
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    color: #99a2aa;
+}
+
+/* ==================== 系统通知弹窗 ==================== */
+#notice-mask {
+    position: fixed;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.35);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+}
+
+#notice-mask.show {
+    display: flex;
+}
+
+#notice-dialog {
+    width: 460px;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+}
+
+.notice-head {
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    font-size: 14px;
+    color: #18191c;
+    border-bottom: 1px solid #f1f2f3;
+}
+
+#notice-close {
+    cursor: pointer;
+    color: #99a2aa;
+    font-size: 18px;
+    line-height: 1;
+}
+
+#notice-close:hover {
+    color: #e04b4b;
+}
+
+.notice-body {
+    padding: 14px;
+}
+
+#notice-input {
+    width: 100%;
+    height: 112px;
+    resize: none;
+    border: 1px solid #e3e5e7;
+    border-radius: 4px;
+    padding: 8px 10px;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #18191c;
+    outline: none;
+    box-sizing: border-box;
+}
+
+#notice-input:focus {
+    border-color: #00aeec;
+}
+
+#notice-input::placeholder {
+    color: #b0b4b9;
+}
+
+.notice-tip {
+    margin-top: 8px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #99a2aa;
+}
+
+.notice-foot {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-top: 1px solid #f1f2f3;
+}
+
+#notice-msg {
+    flex: 1;
+    font-size: 12px;
+    color: #1d9e49;
+}
+
+#notice-msg.err {
+    color: #e04b4b;
+}
+
+#notice-cancel,
+#notice-send {
+    height: 30px;
+    padding: 0 14px;
+    border: 1px solid #ccd0d7;
+    border-radius: 4px;
+    background: #fff;
+    font-size: 13px;
+    color: #61666d;
+    cursor: pointer;
+    outline: none;
+}
+
+#notice-cancel:hover {
+    border-color: #00aeec;
+    color: #00aeec;
+}
+
+#notice-send {
+    background: #00aeec;
+    border-color: #00aeec;
+    color: #fff;
+}
+
+#notice-send:hover:not(:disabled) {
+    background: #009bd4;
+}
+
+#notice-send:disabled {
+    opacity: 0.55;
+    cursor: default;
+}

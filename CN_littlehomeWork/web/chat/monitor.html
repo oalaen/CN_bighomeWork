@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>在线用户监控</title>
+    <script>
+        //没登录就不能看监控页，先在本地挡一道
+        if (sessionStorage.getItem("chatLogin") !== "true") {
+            window.location.replace("../login.html");
+        }
+    </script>
+    <link rel="stylesheet" href="./css/monitor.css">
+</head>
+
+<body>
+    <div id="monitor">
+        <!-- 顶栏 -->
+        <div id="monitor-header" class="box-shadow">
+            <span id="header-title">在线用户监控</span>
+            <span id="who-am-i"></span>
+            <span id="conn-state" class="off">● 未连接</span>
+            <span id="header-time"></span>
+            <span id="notice-btn" title="给所有用户发一条系统通知">系统通知</span>
+            <span id="refresh-btn" title="手动拉取最新状态">刷新</span>
+            <a id="back-chat" href="./chat.html">返回聊天</a>
+        </div>
+
+        <!-- 主体：左宽右窄 -->
+        <div id="monitor-body">
+            <!-- 左模块：用户登录 / 下线信息（纵向一行一条，实时追加） -->
+            <div id="event-panel" class="box-shadow">
+                <div class="panel-head">
+                    <span>用户登录 / 下线信息</span>
+                    <span class="panel-count" id="event-count">0 条</span>
+                </div>
+                <div id="event-list">
+                    <div class="empty-tip">等待用户登录或下线…</div>
+                </div>
+            </div>
+
+            <!-- 右模块：上=在线用户（绿点），下=离线用户（灰点） -->
+            <div id="user-panel">
+                <div id="online-panel" class="box-shadow">
+                    <div class="panel-head">
+                        <span>在线用户</span>
+                        <span class="panel-count" id="online-count">0 人</span>
+                    </div>
+                    <div id="online-list" class="user-list">
+                        <div class="empty-tip">暂无在线用户</div>
+                    </div>
+                </div>
+
+                <div id="offline-panel" class="box-shadow">
+                    <div class="panel-head">
+                        <span>离线用户</span>
+                        <span class="panel-count" id="offline-count">0 人</span>
+                    </div>
+                    <div id="offline-list" class="user-list">
+                        <div class="empty-tip">暂无离线用户</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 系统通知弹窗 -->
+    <div id="notice-mask">
+        <div id="notice-dialog">
+            <div class="notice-head">
+                <span>发送系统通知</span>
+                <span id="notice-close" title="关闭">×</span>
+            </div>
+            <div class="notice-body">
+                <textarea id="notice-input" maxlength="500"></textarea>
+                <div class="notice-tip">
+                    <span><span id="notice-count">0</span>/500</span>
+                </div>
+            </div>
+            <div class="notice-foot">
+                <span id="notice-msg"></span>
+                <button type="button" id="notice-cancel">取消</button>
+                <button type="button" id="notice-send">发送</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="./js/monitor.js"></script>
+</body>
+
+</html>

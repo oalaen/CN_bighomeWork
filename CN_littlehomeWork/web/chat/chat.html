@@ -38,6 +38,8 @@
                     <span id="chat-title">请选择会话</span>
                     <span id="member-btn" title="查看群成员" style="display:none">👥 群成员</span>
                     <span id="invite-btn" title="邀请成员入群" style="display:none">＋拉人</span>
+                    <!-- 【新增】退出登录（注销即下线）；监控页不放入口，直接输网址打开 -->
+                    <span id="logout-btn" title="退出登录" style="cursor:pointer;font-size:12px;color:#00aeec;margin-right:36px">退出</span>
                     <span id="chat-more" title="更多">⋮</span>
                 </div>
                 <div id="user-content">
@@ -97,6 +99,8 @@
 
     <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
     <script src="./js/chat.js"></script>
+    <!-- 【新增】顶栏"退出"按钮的逻辑，单独一个文件，不往 chat.js 里加东西 -->
+    <script src="./js/logout-btn.js"></script>
 </body>
 
 </html>

@@ -89,6 +89,9 @@ public class ChatWebSocket {
         //更新数据库用户在线状态为1
         userService.updateStatus(currentAccount,1);
 
+        //【新增】把这条连接登记到在线登记表，由它给监控页推送"上线"事件和最新名单
+        OnlineUserRegistry.chatOpened(currentAccount, session);
+
         System.out.println("用户[" + currentAccount + "]上线，当前在线人数：" + onlineUsers.size());
 
     }
@@ -298,6 +301,8 @@ public class ChatWebSocket {
             onlineUsers.remove(account);
             //更新数据库状态为离线
             userService.updateStatus(account, 0);
+            //【新增】从在线登记表摘掉这条连接，全部连接都关了才算"下线"，由它推送下线事件
+            OnlineUserRegistry.chatClosed(account, session);
             System.out.println("用户[" + account + "]下线,当前在线人数：" + onlineUsers.size());
         }
     }
