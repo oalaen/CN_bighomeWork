@@ -1,12 +1,6 @@
-*,
-*::before,
-*::after {
-    box-sizing: border-box;
-    padding: 0;
-    margin: 0;
-}
-:root {
 
+:root {
+    /* —— 色板 —— */
     --bg: #EDF3FC;
     --panel: #FFFFFF;
     --panel-2: #F7FAFF;
@@ -20,29 +14,31 @@
     --blue-lt: #EAF1FF;
     --cyan: #3FD2FF;
 
+    /* —— 像素化几何 —— */
     --px: 2px;
     --shadow: 6px 6px 0 rgba(10, 27, 51, .10);
     --shadow-sm: 3px 3px 0 rgba(10, 27, 51, .16);
     --shadow-focus: 3px 3px 0 rgba(29, 91, 255, .18);
 
+    /* 外壳高度：#main 上下内边距 + 标题条 + 面板外边距 之外的部分 */
     --shell-h: calc(100vh - 122px);
 
+    /* —— 字体 —— */
     --font: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Source Han Sans SC", system-ui, sans-serif;
     --font-mono: "JetBrains Mono", "Courier New", Consolas, "Lucida Console", monospace;
 
     --ease: cubic-bezier(.35, .9, .3, 1);
 }
 
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    padding: 0;
+    margin: 0;
+}
+
 body {
-    background-color: rgb(204, 235, 245);
-}
-
-.msg-box-shadow {
-    border-radius: 5px;
-    box-shadow: 0px 2px 3px 1px rgba(0, 0, 0, 0.15);
-}
-
-#main {
     min-height: 100vh;
     font-family: var(--font);
     font-size: 14px;
@@ -50,45 +46,48 @@ body {
     color: var(--ink);
     background-color: var(--bg);
     background-image:
-            linear-gradient(rgba(29, 91, 255, .07) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(29, 91, 255, .07) 1px, transparent 1px),
-            linear-gradient(rgba(29, 91, 255, .04) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(29, 91, 255, .04) 1px, transparent 1px);
+        linear-gradient(rgba(29, 91, 255, .07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(29, 91, 255, .07) 1px, transparent 1px),
+        linear-gradient(rgba(29, 91, 255, .04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(29, 91, 255, .04) 1px, transparent 1px);
     background-size: 40px 40px, 40px 40px, 8px 8px, 8px 8px;
     background-position: -1px -1px, -1px -1px, -1px -1px, -1px -1px;
     background-attachment: fixed;
+}
 
+/* ==========================================================================
+   一、外壳
+   ========================================================================== */
+
+.msg-box-shadow {
+    background: var(--panel);
+    border: var(--px) solid var(--line);
+    border-radius: 0;
+    box-shadow: var(--shadow);
+}
+
+#main {
+    width: 1003px;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 24px 0 32px;
 }
 
 #msg-header {
     display: flex;
     align-items: center;
-    width: calc(100% - 20px);
     gap: 10px;
-    height: 42px;
-    margin: 0px 10px;
-    padding: 0px 10px;
-    color: var(--ink);
-    letter-spacing: 4px;
-    font-size: 15px;
-    font-weight: 700;
-}
-
-#msg-content {
     width: calc(100% - 20px);
-    margin: 10px;
-    color: var(--ink-2);
-    background-color: var(--panel);
-    background-image:
-            linear-gradient(var(--blue), var(--blue)),
-            linear-gradient(var(--blue), var(--blue)),
-            linear-gradient(var(--blue), var(--blue)),
-            linear-gradient(var(--blue), var(--blue));
-    background-repeat: no-repeat;
-    background-size: 16px 2px, 2px 16px, 16px 2px, 2px 16px;
-    background-position: left top, left top, right bottom, right bottom;
-
+    height: 46px;
+    margin: 0 10px;
+    padding: 0 16px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    color: var(--ink);
+    background-color: var(--panel); /* 背景改成海洋画布后，标题条要自带底色，否则鲨鱼会从条里穿过去 */
 }
+
 #msg-header::before {
     content: "";
     flex: 0 0 auto;
@@ -98,46 +97,19 @@ body {
     box-shadow: 0 0 0 2px rgba(29, 91, 255, .16);
 }
 
-#sidebar {
-    display: flex;
-    flex-direction: column;
-    height: var(--shell-h);
-    width: 25%;
-    float: left;
-    border-right: 1px solid #61666d2e;
-}
-
-#sidebar-window {
-    width: 90%;
-    height: 36px;
-    /* background-color: antiquewhite; */
-    border-bottom: 1px solid #61666d2e;
-    line-height: 36px;
-    padding-left: 24px;
-    font-size: 12px;
-
-}
-
-#content-window {
-    width: 100%;
-    height: 36px;
-    text-align: center;
-    border-bottom: 1px solid #61666d2e;
-    line-height: 36px;
-    font-size: 14px;
-    /* background-color: aqua; */
-    color: #18191c;
-    flex: 0 0 36px;
-}
-
-#content {
-    width: 74.8%;
-    float: left;
-    /* background-color: rgb(250, 215, 240); */
-    height: calc(100vh - 110px);
-    min-height: 520px;
-    display: flex;
-    flex-direction: column;
+#msg-content {
+    width: calc(100% - 20px);
+    margin: 10px;
+    color: var(--ink-2);
+    background-color: var(--panel);
+    background-image:
+        linear-gradient(var(--blue), var(--blue)),
+        linear-gradient(var(--blue), var(--blue)),
+        linear-gradient(var(--blue), var(--blue)),
+        linear-gradient(var(--blue), var(--blue));
+    background-repeat: no-repeat;
+    background-size: 16px 2px, 2px 16px, 16px 2px, 2px 16px;
+    background-position: left top, left top, right bottom, right bottom;
 }
 
 .clearfix::after {
@@ -146,377 +118,707 @@ body {
     display: block;
 }
 
+/* ==========================================================================
+   二、左侧栏
+   ========================================================================== */
+
+#sidebar {
+    display: flex;
+    flex-direction: column;
+    float: left;
+    width: 25%;
+    height: var(--shell-h);
+    min-height: 520px;
+    border-right: var(--px) solid var(--line-soft);
+    background: var(--panel);
+}
+
+#sidebar-window {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding-left: 16px;
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    background: var(--panel-2);
+    border-bottom: 1px solid var(--line-soft);
+}
+
+#sidebar-window::before {
+    content: "";
+    flex: 0 0 auto;
+    width: 6px;
+    height: 6px;
+    background: var(--blue);
+}
+
+.group-window {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px 8px 16px;
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    border-bottom: 1px dashed var(--line-soft);
+}
+
+#create-group-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    font-size: 14px;
+    line-height: 1;
+    color: var(--blue);
+    background: var(--panel);
+    border: var(--px) solid var(--line-soft);
+    cursor: pointer;
+    transition: color .15s var(--ease), background .15s var(--ease), border-color .15s var(--ease);
+}
+
+#create-group-btn:hover {
+    color: #FFFFFF;
+    background: var(--blue);
+    border-color: var(--blue-dk);
+}
+
+#group-list .group-item {
+    padding: 10px 14px 10px 17px;
+    font-size: 18px;
+    color: var(--ink-2);
+    border-left: 3px solid transparent;
+    cursor: pointer;
+    transition: background .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease);
+}
+
+#group-list .group-item:hover {
+    color: var(--ink);
+    background: var(--blue-lt);
+    border-left-color: var(--blue);
+}
+
 #user-sidebar {
-    /* overflow-block: scroll; */
     flex: 1;
     min-height: 0;
     overflow-y: auto;
 }
 
 .chooseUser {
-    width: 85.5%;
-    height: 40px;
-    /* background-color: aqua; */
-    padding: 19px 12px 19px 24px;
-    font-size: 16px;
-    line-height: 40px;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 14px 10px 17px;
+    font-size: 15px;
+    color: var(--ink-2);
+    border-left: 3px solid transparent;
     cursor: pointer;
-  
-
+    transition: background .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease);
 }
 
 .chooseUser:hover {
-    background-color: rgba(222, 222, 222, 0.323);
+    color: var(--ink);
+    background: #F4F8FF;
+    border-left-color: var(--line-soft);
 }
 
-.situationDisplay-online {
-    background-color: greenyellow;
-    border-radius: 5px;
-    width: 10px;
-    height: 10px;
-    display: inline-block;
-    line-height: 10px;
-}
-
-.situationDisplay-offline {
-    background-color: grey;
-    border-radius: 5px;
-    width: 10px;
-    height: 10px;
-    display: inline-block;
-    line-height: 10px;
-}
-
-.unread-msg {
-    background-color: red;
-    border-radius: 6px;
-    width: 20px;
-    height: 15px;
-    display: inline-block;
-    margin-right: 20px;
-    
+/* JS 会挂 active 类，表示当前打开的会话 */
+.chooseUser.active {
+    font-weight: 700;
+    color: var(--ink);
+    background: var(--blue-lt);
+    border-left-color: var(--blue);
 }
 
 .username {
-    display: inline-block;
-
-}
-/* ==================== 右侧聊天会话区 ==================== */
-#chat-title{
-    max-width: 60%;
-    font-size: 14px;
-    color: #18191c;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-#chat-more{
-    position: absolute;
-    right: 8px;
-    top: 0;
-    bottom: 0;
-    width: 30px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 18px;
-    color: #99a2aa;
-    cursor: pointer;
-   
-}
-#chat-more:hover{
-    color: #00aeec;
+
+.situationDisplay-online,
+.situationDisplay-offline {
+    flex: 0 0 auto;
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    line-height: 7px;
+    border-radius: 0;
 }
 
-#user-content{
-    flex: 1;
-    min-height: 0;
+.situationDisplay-online {
+    background: var(--cyan);
+    box-shadow: 0 0 0 2px rgba(63, 210, 255, .22);
+}
+
+.situationDisplay-offline {
+    background: #B8C4DC;
+}
+
+.unread-msg {
+    flex: 0 0 auto;
+    display: inline-block;
+    min-width: 20px;
+    height: 16px;
+    padding: 0 5px;
+    margin-right: 2px;
+    font-size: 11px;
+    line-height: 16px;
+    text-align: center;
+    color: #FFFFFF;
+    background: var(--blue);
+    border-radius: 0;
+}
+
+/* ==========================================================================
+   三、右侧会话区
+   ========================================================================== */
+
+#content {
     display: flex;
     flex-direction: column;
+    float: left;
+    width: 74.8%;
+    height: var(--shell-h);
+    min-height: 520px;
 }
 
-#message-list{
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    padding: 18px 22px 6px;
-    background-color: #fff;
+#content-window {
+    position: relative;
+    display: flex;
+    flex: 0 0 44px;
+    align-items: center;
+    gap: 10px;
+    padding: 0 44px 0 16px;
+    background: var(--panel-2);
+    border-bottom: var(--px) solid var(--line-soft);
+    font-size: 14px;
+    color: var(--ink);
 }
 
-.empty-tip{
-    height: 100%;
+#chat-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* 会话名的像素前缀 */
+#chat-title::before {
+    content: "▍ ";
+    color: var(--blue);
+}
+
+#invite-btn {
+    flex: 0 0 auto;
+    margin-right: 0;
+    padding: 2px 8px;
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: var(--blue);
+    background: var(--panel);
+    border: var(--px) solid var(--line-soft);
+    cursor: pointer;
+    transition: color .15s var(--ease), background .15s var(--ease), border-color .15s var(--ease);
+}
+
+#invite-btn:hover {
+    color: #FFFFFF;
+    background: var(--blue);
+    border-color: var(--blue-dk);
+}
+
+#chat-more {
+    position: absolute;
+    top: 0;
+    right: 6px;
+    bottom: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 13px;
-    color: #99a2aa;
+    width: 32px;
+    font-family: var(--font-mono);
+    font-size: 16px;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color .15s var(--ease);
 }
 
-.msg-time{
+#chat-more:hover {
+    color: var(--blue);
+}
+
+#user-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+}
+
+/* 消息区：原版就是纯白底，不要网格 */
+#message-list {
+    flex: 1;
+    min-height: 0;
+    padding: 20px 22px 8px;
+    overflow-y: auto;
+    background-color: var(--panel);
+}
+
+.empty-tip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: var(--muted);
+}
+
+/* 时间：原版样式，居中一行小字，不加虚线 */
+.msg-time {
     margin: 4px 0 18px;
     text-align: center;
     font-size: 12px;
     color: #99a2aa;
 }
 
-.msg-item{
+.msg-item {
     display: flex;
     align-items: flex-start;
-    margin-bottom: 16px;
+    margin-bottom: 18px;
 }
-.msg-item.self{
+
+.msg-item.self {
     justify-content: flex-end;
 }
 
-.avatar{
+/* 头像：原版就是圆形色块，无描边无投影 */
+.avatar {
     flex: 0 0 36px;
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
+    width: 36px;
+    height: 36px;
     font-size: 15px;
-    color: #fff;
-   
+    color: #FFFFFF;
+    border-radius: 50%;
 }
 
-.msg-bubble{
+.msg-bubble {
+    position: relative;
     max-width: 62%;
     margin: 0 10px;
-    padding: 8px 12px;
-    border-radius: 6px;
-    background-color: #f1f2f3;
-   /* font-size: 14px;*/
-    /*html新增字号调整*/
-    line-height: 1.65;
-    color: #18191c;
+    padding: 9px 13px;
+    background-color: #F4F7FD;
+    border: var(--px) solid var(--line-soft);
+    border-radius: 0;
+    box-shadow: 2px 2px 0 rgba(10, 27, 51, .10);
+    line-height: 1.7;
+    color: var(--ink);
     word-break: break-word;
     white-space: pre-wrap;
 }
-.msg-item.self .msg-bubble{
-    /* 由 chat.js 的 applyBubbleColor() 通过 CSS 变量控制：自己发送的气泡颜色 */
-    background-color: var(--bubble-color, #00aeec);
-    color: var(--bubble-text, #fff);
-}
-.group-window {
-    padding: 8px 12px;
-    font-size: 12px;
-    color: #99a2aa;
-}
-.group-window {
-    width: 90%;
-    padding: 8px 12px 4px 24px;
-    font-size: 12px;
-    color: #99a2aa;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-#create-group-btn {
-    font-size: 16px;
-    line-height: 1;
-}
-#group-list .group-item {
-    padding: 10px 12px;
-    cursor: pointer;
-}
-#group-list .group-item:hover { background: #f1f2f3; }
 
+/* 自己发送的气泡颜色由 chat.js 的 applyBubbleColor() 通过 CSS 变量控制：
+   改 --bubble-color / --bubble-text 就换色，这里必须读变量，不能写死蓝色 */
+.msg-item.self .msg-bubble {
+    background-color: var(--bubble-color, var(--blue));
+    border-color: var(--bubble-color, var(--blue));
+    box-shadow: 2px 2px 0 rgba(10, 27, 51, .16);
+    color: var(--bubble-text, #FFFFFF);
+}
 
-#chat-editor{
+/* ==========================================================================
+   四、输入区（保持原版样式：透明输入框、扁平工具条、无方块底）
+   ========================================================================== */
+
+#chat-editor {
     display: flex;
     flex-direction: column;
     padding: 8px 16px 10px;
-    border-top: 1px solid #61666d2e;
     background-color: #fff;
+    border-top: 1px solid #61666d2e;
 }
 
-#editor-tools{
+#editor-tools {
     display: flex;
+    align-items: center;
     gap: 16px;
     font-size: 17px;
     line-height: 20px;
     color: #99a2aa;
 }
 
-.tool-btn{
+.tool-btn {
     cursor: pointer;
-
 }
-.tool-btn:hover{
+
+.tool-btn:hover {
     color: #00aeec;
 }
 
-#msg-input{
+#msg-input {
     height: 64px;
     margin: 6px 0;
     padding: 0;
-    border: none;
-    outline: none;
-    resize: none;
-    background-color: transparent;
     font-family: inherit;
     font-size: 14px;
     line-height: 1.6;
     color: #18191c;
+    background-color: transparent;
+    border: none;
+    outline: none;
+    resize: none;
 }
-#msg-input::placeholder{
+
+#msg-input::placeholder {
     color: #99a2aa;
 }
-#msg-input:disabled{
+
+#msg-input:disabled {
     cursor: not-allowed;
 }
 
-#editor-footer{
+#editor-footer {
     display: flex;
     align-items: center;
     justify-content: flex-end;
     gap: 12px;
 }
 
-#char-count{
+#char-count {
     font-size: 12px;
     color: #99a2aa;
 }
 
-#send-btn{
+#send-btn {
     width: 80px;
     height: 30px;
-    border: 1px solid #ccd0d7;
-    border-radius: 4px;
-    background-color: #fff;
     font-size: 14px;
     color: #61666d;
+    background-color: #fff;
+    border: 1px solid #ccd0d7;
+    border-radius: 4px;
     cursor: pointer;
     outline: none;
 }
-#send-btn:hover:not(:disabled){
+
+#send-btn:hover:not(:disabled) {
     border-color: #00aeec;
     color: #00aeec;
 }
-#send-btn:disabled{
+
+#send-btn:disabled {
     border-color: #e3e5e7;
     color: #c9ccd0;
     cursor: default;
 }
-#font-family{
+
+#font-family {
     height: 24px;
+    color: #61666d;
+    background: #fff;
     border: 1px solid #ccd0d7;
-    border-radius:2px ;
-    color:#61666d;
-    background: white;
+    border-radius: 2px;
     outline: none;
 }
 
-/* ==================== 邀请成员面板 ==================== */
-#invite-btn {
-    cursor: pointer;
-    font-size: 12px;
-    color: #00aeec;
-    margin-right: 10px;
-}
-/* ==================== 群成员按钮与面板 ==================== */
-#member-btn {
-    cursor: pointer;
-    font-size: 12px;
-    color: #00aeec;
-    margin-right: 10px;
-}
-#member-panel {
-    position: fixed;
-    right: 24px;
-    top: 60px;
-    width: 240px;
-    max-height: 340px;
-    background: #fff;
-    border: 1px solid #e3e5e7;
-    border-radius: 6px;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
-    z-index: 101;
-    overflow-y: auto;
-}
-#member-close {
-    cursor: pointer;
-    color: #99a2aa;
-    font-size: 16px;
-}
-#member-list .member-item {
-    padding: 9px 12px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 13px;
-    color: #18191c;
-}
-#member-list .member-item:hover {
-    background: #f1f2f3;
-}
-#member-list .member-role {
-    font-size: 11px;
-    color: #ff9b21;
-}
-#member-list .member-state {
-    font-size: 11px;
-    color: #99a2aa;
-    margin-left: 6px;
-}
-#member-panel .panel-empty {
-    padding: 12px;
-    font-size: 12px;
-    color: #99a2aa;
-}
+/* ==========================================================================
+   五、邀请成员面板
+   ========================================================================== */
+
 #invite-panel {
     position: fixed;
-    right: 24px;
     top: 60px;
-    width: 220px;
-    max-height: 320px;
-    background: #fff;
-    border: 1px solid #e3e5e7;
-    border-radius: 6px;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    right: 24px;
     z-index: 100;
+    width: 240px;
+    max-height: 320px;
     overflow-y: auto;
+    background: var(--panel);
+    border: var(--px) solid var(--line);
+    border-radius: 0;
+    box-shadow: var(--shadow);
 }
+
 .invite-head {
     display: flex;
     justify-content: space-between;
     align-items: center;
     padding: 10px 12px;
-    font-size: 13px;
-    color: #18191c;
-    border-bottom: 1px solid #f1f2f3;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    background: var(--panel-2);
+    border-bottom: 1px solid var(--line-soft);
 }
+
 #invite-close {
-    cursor: pointer;
-    color: #99a2aa;
     font-size: 16px;
-}
-#invite-list .invite-item {
-    padding: 10px 12px;
+    line-height: 1;
+    color: var(--muted);
     cursor: pointer;
+    transition: color .15s var(--ease);
+}
+
+#invite-close:hover {
+    color: var(--blue);
+}
+
+#invite-list .invite-item {
     display: flex;
     justify-content: space-between;
     align-items: center;
-}
-#invite-list .invite-item:hover {
-    background: #f1f2f3;
-}
-#invite-list .invite-add {
-    color: #00aeec;
-    font-size: 12px;
+    padding: 10px 12px;
+    font-size: 13px;
+    color: var(--ink-2);
+    border-left: 3px solid transparent;
+    cursor: pointer;
+    transition: background .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease);
 }
 
-/* 气泡内文件下载链接 */
-.msg-bubble a.file-link {
-    color: #00aeec;
-    text-decoration: underline;
+#invite-list .invite-item:hover {
+    color: var(--ink);
+    background: var(--blue-lt);
+    border-left-color: var(--blue);
 }
+
+#invite-list .invite-add {
+    padding: 1px 6px;
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: var(--blue);
+    border: 1px solid var(--line-soft);
+}
+
+/* 气泡内的文件下载链接 */
+.msg-bubble a.file-link {
+    color: var(--blue);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.msg-item.self .msg-bubble a.file-link {
+    color: var(--bubble-text, #FFFFFF);
+}
+
+/* ==========================================================================
+   六、滚动条与响应式
+   ========================================================================== */
+
+#user-sidebar::-webkit-scrollbar,
+#message-list::-webkit-scrollbar,
+#group-list::-webkit-scrollbar,
+#invite-panel::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+#user-sidebar::-webkit-scrollbar-track,
+#message-list::-webkit-scrollbar-track,
+#group-list::-webkit-scrollbar-track,
+#invite-panel::-webkit-scrollbar-track {
+    background: var(--panel-2);
+}
+
+#user-sidebar::-webkit-scrollbar-thumb,
+#message-list::-webkit-scrollbar-thumb,
+#group-list::-webkit-scrollbar-thumb,
+#invite-panel::-webkit-scrollbar-thumb {
+    background: #C6D4EE;
+    border-radius: 0;
+}
+
+#user-sidebar::-webkit-scrollbar-thumb:hover,
+#message-list::-webkit-scrollbar-thumb:hover,
+#group-list::-webkit-scrollbar-thumb:hover,
+#invite-panel::-webkit-scrollbar-thumb:hover {
+    background: var(--blue);
+}
+
+@media (max-width: 1040px) {
+    #main {
+        width: 100%;
+        padding: 16px 12px 24px;
+    }
+
+    #msg-header,
+    #msg-content {
+        width: 100%;
+        margin-left: 0;
+        margin-right: 0;
+    }
+
+    :root {
+        --shell-h: calc(100vh - 118px);
+    }
+}
+
+@media (max-width: 760px) {
+    #sidebar {
+        width: 38%;
+    }
+
+    #content {
+        width: 62%;
+    }
+
+    #editor-tools {
+        gap: 4px;
+    }
+
+    #chat-editor {
+        padding: 8px 10px 10px;
+    }
+}
+
+/* ==========================================================================
+   七、群成员面板 / 退出按钮 / 窗口抖动
+   （真实项目在 12-31 之后新增的功能，这里按同一套像素语言补齐样式，
+     只补视觉，不改任何 JS / DOM）
+   ========================================================================== */
+
+#member-btn {
+    flex: 0 0 auto;
+    margin-right: 0;
+    padding: 2px 8px;
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: var(--blue);
+    background: var(--panel);
+    border: var(--px) solid var(--line-soft);
+    cursor: pointer;
+    transition: color .15s var(--ease), background .15s var(--ease), border-color .15s var(--ease);
+}
+
+#member-btn:hover {
+    color: #FFFFFF;
+    background: var(--blue);
+    border-color: var(--blue-dk);
+}
+
+/* 退出登录：HTML 上是内联 style（12px / #00aeec），只能 !important 拉回像素配色 */
+#logout-btn {
+    padding: 2px 8px;
+    font-family: var(--font-mono) !important;
+    font-size: 10px !important;
+    letter-spacing: 2px !important;
+    color: var(--muted) !important;
+    background: var(--panel);
+    border: var(--px) solid var(--line-soft);
+    transition: color .15s var(--ease), background .15s var(--ease), border-color .15s var(--ease);
+}
+
+#logout-btn:hover {
+    color: #FFFFFF !important;
+    background: var(--blue);
+    border-color: var(--blue-dk);
+}
+
+#member-panel {
+    position: fixed;
+    top: 60px;
+    right: 24px;
+    z-index: 101;
+    width: 240px;
+    max-height: 340px;
+    overflow-y: auto;
+    background: var(--panel);
+    border: var(--px) solid var(--line);
+    border-radius: 0;
+    box-shadow: var(--shadow);
+}
+
+#member-close {
+    font-size: 16px;
+    line-height: 1;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color .15s var(--ease);
+}
+
+#member-close:hover {
+    color: var(--blue);
+}
+
+#member-list .member-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 12px;
+    font-size: 13px;
+    color: var(--ink-2);
+    border-left: 3px solid transparent;
+    transition: background .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease);
+}
+
+#member-list .member-item:hover {
+    color: var(--ink);
+    background: var(--blue-lt);
+    border-left-color: var(--blue);
+}
+
+#member-list .member-role {
+    margin-left: 6px;
+    padding: 1px 5px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--blue);
+    border: 1px solid var(--line-soft);
+}
+
+#member-list .member-state {
+    margin-left: 6px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--muted);
+}
+
+#member-panel .panel-empty {
+    padding: 12px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: var(--muted);
+}
+
+#member-panel::-webkit-scrollbar {
+    width: 8px;
+}
+
+#member-panel::-webkit-scrollbar-track {
+    background: var(--panel-2);
+}
+
+#member-panel::-webkit-scrollbar-thumb {
+    background: var(--line-soft);
+    border: 2px solid var(--panel);
+}
+
+#member-panel::-webkit-scrollbar-thumb:hover {
+    background: var(--blue);
+}
+
+/* 窗口抖动：chat.js 给 #main 加 .shake 类，动画曲线与原项目一致 */
 @keyframes shake {
     0%, 100% { transform: translate(0, 0); }
     10% { transform: translate(-6px, 0); }
@@ -529,6 +831,7 @@ body {
     80% { transform: translate(3px, -1px); }
     90% { transform: translate(-2px, 0); }
 }
+
 #main.shake {
-    animation: shake 0.5s;
+    animation: shake .5s;
 }

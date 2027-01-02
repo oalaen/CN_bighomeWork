@@ -11,10 +11,12 @@
             window.location.replace("../login.html");
         }
     </script>
+    <link rel="stylesheet" href="../ocean-bg.css">
     <link rel="stylesheet" href="./css/chat.css">
 </head>
 
 <body>
+    <canvas id="ocean-bg" data-theme="light" data-speed="0.65" data-sharks="4" aria-hidden="true"></canvas>
     <div id="main">
         <div id="msg-header" class="msg-box-shadow">我的消息</div>
         <div id="msg-content" class="msg-box-shadow clearfix">
@@ -98,6 +100,7 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script src="../ocean-bg.js"></script>
     <script src="./js/chat.js"></script>
     <!-- 【新增】顶栏"退出"按钮的逻辑，单独一个文件，不往 chat.js 里加东西 -->
     <script src="./js/logout-btn.js"></script>

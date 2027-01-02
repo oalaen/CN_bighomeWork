@@ -522,7 +522,7 @@ function connectWS() {
                 const target = pendingHistory;
                 //target用于临时记录这是谁的历史消息，收到响应后取回来当标签，确定在records里的位置
                 //用于补救未带上下文的响应
-                //没有在等历史，但是收到了历史包，当然是错误了，直接丢掉↓
+                //没有在等历史，但是收到了历史包，错误了，直接丢掉↓
                 if (target === null) return;
 
                 records[target] = list.map(it => {

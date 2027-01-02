@@ -22,7 +22,6 @@ import java.util.List;
  * 6. 不再抛出受检SQLException，统一捕获封装运行时异常，上层Service无需声明throws
  */
 public class GroupMsgDao {
-    // 全局QueryRunner，传入C3P0数据源，自动管理连接资源
     private final QueryRunner queryRunner = new QueryRunner(JDBCUtils.getDataSource());
 
     /**
@@ -33,7 +32,8 @@ public class GroupMsgDao {
     public List<GroupMsg> list() {
         try {
             String sql = "select * from groupMsg";
-            return queryRunner.query(sql, new BeanListHandler<>(GroupMsg.class));//返回元素类型为groupMsg的list对象
+            return queryRunner.query(sql, new BeanListHandler<>(GroupMsg.class));
+            //返回元素类型为groupMsg的list对象
         } catch (SQLException e) {
             throw new RuntimeException("查询全部群聊消息列表数据库异常", e);
         }

@@ -1,9 +1,12 @@
-/*form {
-    margin: 0 auto;
-    padding: 0 20px;
-    border: 1px solid red;
-    width: 300px;
-}*/
+/* ==========================================================================
+   像素风 · 蓝白科技  |  登录 / 注册
+   --------------------------------------------------------------------------
+   设计要点
+   1. 直角 + 2px 硬描边 + 硬投影      —— 像素块的体积感，不用圆角与柔光
+   2. 8px / 40px 双层蓝色网格背景     —— 蓝图、制图仪器的科技感
+   3. 单一主色（蓝）+ 少量青色强调    —— 克制、统一、不花
+   4. 等宽字体只用于编号式小字        —— 数字与英文标签带一点终端味
+   ========================================================================== */
 
 :root {
     /* —— 色板 —— */
@@ -20,11 +23,13 @@
     --blue-lt: #EAF1FF;
     --cyan: #3FD2FF;
 
+    /* —— 像素化几何 —— */
     --px: 2px;
     --shadow: 6px 6px 0 rgba(10, 27, 51, .10);
     --shadow-sm: 3px 3px 0 rgba(10, 27, 51, .16);
     --shadow-focus: 3px 3px 0 rgba(29, 91, 255, .18);
 
+    /* —— 字体 —— */
     --font: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Source Han Sans SC", system-ui, sans-serif;
     --font-mono: "JetBrains Mono", "Courier New", Consolas, "Lucida Console", monospace;
 
@@ -37,9 +42,6 @@
     box-sizing: border-box;
 }
 
-.center {
-    text-align: center;
-}
 body {
     min-height: 100vh;
     margin: 0;
@@ -50,14 +52,16 @@ body {
     color: var(--ink);
     background-color: var(--bg);
     background-image:
-            linear-gradient(rgba(29, 91, 255, .07) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(29, 91, 255, .07) 1px, transparent 1px),
-            linear-gradient(rgba(29, 91, 255, .04) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(29, 91, 255, .04) 1px, transparent 1px);
+        linear-gradient(rgba(29, 91, 255, .07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(29, 91, 255, .07) 1px, transparent 1px),
+        linear-gradient(rgba(29, 91, 255, .04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(29, 91, 255, .04) 1px, transparent 1px);
     background-size: 40px 40px, 40px 40px, 8px 8px, 8px 8px;
     background-position: -1px -1px, -1px -1px, -1px -1px, -1px -1px;
     background-attachment: fixed;
 }
+
+/* 顶部一层很轻的白雾，把网格压淡，避免抢主体 */
 body::before {
     content: "";
     position: fixed;
@@ -66,68 +70,46 @@ body::before {
     pointer-events: none;
     background: radial-gradient(880px 420px at 50% 0%, #FFFFFF 0%, rgba(255, 255, 255, 0) 68%);
 }
-/*
-div {
-    margin: 10px 0;
-}*/
-.tabs {
-    display: flex;
-    gap: 12px;
-    margin: 24px 0 12px;
-    padding: 0;
-    background: none;
-    border: 0;
-}
-.btn {
-    width: 60px;
-    flex: 1 1 0;
-    min-width: 108px;
-    height: 44px;
-    padding: 0 14px;
-    font-family: var(--font);
-    font-size: 14px;
-    font-weight: 700;
-    letter-spacing: 3px;
-    color: var(--ink);
-    background: var(--panel);
-    border: var(--px) solid var(--line);
-    border-radius: 0;
-    box-shadow: 4px 4px 0 var(--line);
-    cursor: pointer;
-    transition: transform .12s var(--ease), box-shadow .12s var(--ease),
-    background .15s var(--ease), color .15s var(--ease), border-color .15s var(--ease);
+
+/* —— 通用小工具 —— */
+.center {
+    text-align: center;
 }
 
-label {
-    display: inline-block;
-    width: 80px;
+/* 原有的灰字，统一到色板里的次级文字色 */
+span {
+    color: var(--muted);
 }
 
-.vcode div {
-    float: left;
+/* 校验码那一行的左右排布交给 flex 处理，原来靠 float */
+span.mark {
+    color: #FFFFFF;
 }
 
+/* 验证码画布：不设 padding / border，保证 gVerify 取到的 offsetWidth 正好 100×40 */
 #picyzm {
     width: 100px;
     height: 40px;
-    padding-left: 10px;
+    padding: 0;
+    background: #FFFFFF;
     box-shadow: 0 0 0 2px var(--line-soft);
     overflow: hidden;
     cursor: pointer;
 }
 
-span {
-    color: darkgray;
+#picyzm canvas {
+    display: block;
 }
 
-span.mark {
-    color: red;
-}
-
-/* 默认隐藏注册表单 */
+/* 默认隐藏注册表单（保持原逻辑，由 login.js 控制显隐） */
 #registerFrm {
     display: none;
 }
+
+/* ==========================================================================
+   一、页面容器与卡片
+   ========================================================================== */
+
 .auth-wrap {
     display: block;
     margin: 0;
@@ -147,6 +129,8 @@ span.mark {
     border-radius: 0;
     box-shadow: var(--shadow);
 }
+
+/* 卡片左上 / 右下的蓝色角标，像素 HUD 的取景框 */
 .auth-card::before,
 .auth-card::after,
 #registerFrm::before,
@@ -174,6 +158,11 @@ span.mark {
     border-top: 0;
     border-left: 0;
 }
+
+/* ==========================================================================
+   二、标题
+   ========================================================================== */
+
 .auth-card h2,
 #registerFrm h2 {
     margin: 0 0 24px;
@@ -183,6 +172,28 @@ span.mark {
     text-align: center;
     color: var(--ink);
 }
+
+/* 中文标题上方的一行等宽小字，像界面里的字段标签 */
+.auth-card h2::before,
+#registerFrm h2::before {
+    content: "USER ACCESS";
+    display: block;
+    margin-bottom: 8px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 5px;
+    color: var(--blue);
+}
+
+#registerFrm h2::before {
+    content: "NEW ACCOUNT";
+}
+
+/* ==========================================================================
+   三、表单行与输入框
+   ========================================================================== */
+
 .auth-card>div,
 #registerFrm>div {
     display: flex;
@@ -235,15 +246,11 @@ label {
     color: var(--ink-2);
 }
 
-.hint {
-    margin-bottom: 18px;
-    padding: 9px 12px;
-    color: var(--ink-2);
-    background: var(--blue-lt);
-    font-size: 13px;
-    line-height: 1.6;
-    border-left: 3px solid var(--blue);
+.input {
+    flex: 1 1 auto;
+    min-width: 0;
 }
+
 input[type="text"],
 input[type="password"],
 input[type="number"] {
@@ -260,8 +267,9 @@ input[type="number"] {
     border-radius: 0;
     outline: none;
     transition: border-color .15s var(--ease), background .15s var(--ease),
-    box-shadow .15s var(--ease);
+        box-shadow .15s var(--ease);
 }
+
 input[type="text"]:focus,
 input[type="password"]:focus,
 input[type="number"]:focus {
@@ -275,7 +283,70 @@ input::placeholder {
     letter-spacing: .5px;
     color: #9AA8C2;
 }
-/*登录注册的按钮*/
+
+/* 说明文字 */
+.hint {
+    margin-bottom: 18px;
+    padding: 9px 12px;
+    font-size: 12px;
+    line-height: 1.7;
+    color: var(--ink-2);
+    background: var(--blue-lt);
+    border-left: 3px solid var(--blue);
+}
+
+/* ==========================================================================
+   四、按钮
+   ========================================================================== */
+
+.tabs {
+    display: flex;
+    gap: 12px;
+    margin: 24px 0 12px;
+    padding: 0;
+    background: none;
+    border: 0;
+}
+
+.btn {
+    flex: 1 1 0;
+    min-width: 108px;
+    height: 44px;
+    padding: 0 14px;
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: var(--ink);
+    background: var(--panel);
+    border: var(--px) solid var(--line);
+    border-radius: 0;
+    box-shadow: 4px 4px 0 var(--line);
+    cursor: pointer;
+    transition: transform .12s var(--ease), box-shadow .12s var(--ease),
+        background .15s var(--ease), color .15s var(--ease), border-color .15s var(--ease);
+}
+
+.btn:hover {
+    background: var(--blue-lt);
+    transform: translate(-1px, -1px);
+    box-shadow: 5px 5px 0 var(--line);
+}
+
+.btn:active {
+    transform: translate(3px, 3px);
+    box-shadow: 1px 1px 0 var(--line);
+}
+
+.btn:disabled {
+    color: var(--muted);
+    background: var(--panel-2);
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: 4px 4px 0 var(--line-soft);
+}
+
+/* 主操作：登录 / 注册 */
 #loginBtn,
 input[name="registerBtn"] {
     color: #FFFFFF;
@@ -295,6 +366,10 @@ input[name="registerBtn"]:hover {
 input[name="registerBtn"]:active {
     box-shadow: 1px 1px 0 var(--blue-dk);
 }
+
+/* ==========================================================================
+   五、密码强度
+   ========================================================================== */
 
 #wp,
 #mp,
@@ -318,4 +393,141 @@ input[name="registerBtn"]:active {
     color: #FFFFFF;
     background: var(--blue);
     border-color: var(--blue-dk);
+}
+
+/* ==========================================================================
+   六、动画与响应式
+   ========================================================================== */
+
+.shake {
+    animation: shake .4s ease;
+}
+
+@keyframes shake {
+
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+
+    20%,
+    60% {
+        transform: translateX(-6px);
+    }
+
+    40%,
+    80% {
+        transform: translateX(6px);
+    }
+}
+
+@media (max-width: 520px) {
+    body {
+        padding: 28px 14px 48px;
+    }
+
+    .auth-card,
+    #registerFrm {
+        padding: 26px 18px 22px;
+    }
+
+    .auth-card h2,
+    #registerFrm h2 {
+        font-size: 20px;
+        letter-spacing: 2px;
+    }
+
+    label {
+        flex-basis: 68px;
+        width: 68px;
+        letter-spacing: 0;
+    }
+
+    .btn {
+        min-width: 0;
+        padding: 0 8px;
+        letter-spacing: 1px;
+    }
+
+    .tabs {
+        gap: 8px;
+    }
+}
+
+/* ==========================================================================
+   附：找回密码页
+   #recoverFrm 是裸表单（没有 .auth-wrap / .auth-card 包裹），
+   这里补齐同一套像素卡片语言，保证三个页面风格统一
+   ========================================================================== */
+
+#recoverFrm {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 440px;
+    margin: 0 auto;
+    padding: 34px 32px 30px;
+    background: var(--panel);
+    border: var(--px) solid var(--line);
+    border-radius: 0;
+    box-shadow: var(--shadow);
+}
+
+#recoverFrm::before,
+#recoverFrm::after {
+    content: "";
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--blue);
+    pointer-events: none;
+}
+
+#recoverFrm::before {
+    top: -2px;
+    left: -2px;
+    border-right: 0;
+    border-bottom: 0;
+}
+
+#recoverFrm::after {
+    right: -2px;
+    bottom: -2px;
+    border-top: 0;
+    border-left: 0;
+}
+
+#recoverFrm h2 {
+    margin: 0 0 24px;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    text-align: center;
+    color: var(--ink);
+}
+
+#recoverFrm h2::before {
+    content: "RESET ACCESS";
+    display: block;
+    margin-bottom: 8px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 5px;
+    color: var(--blue);
+}
+
+#recoverFrm>div {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+#recoverFrm>div.center {
+    justify-content: center;
+}
+
+#recoverFrm>div:last-child {
+    margin-bottom: 0;
 }

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>聊天界面</title>
+    <script>
+        //本标签页还没有登录时，先进入登录页面。
+        if (sessionStorage.getItem("chatLogin") !== "true") {
+            window.location.replace("../login.html");
+        }
+    </script>
+    <link rel="stylesheet" href="./css/chat.css">
+</head>
+
+<body>
+    <div id="main">
+        <div id="msg-header" class="msg-box-shadow">我的消息</div>
+        <div id="msg-content" class="msg-box-shadow clearfix">
+            <div id="sidebar">
+                <div id="sidebar-window">最近消息</div>
+                <!-- 群聊分组 -->
+                <div id="group-sidebar">
+                    <div class="group-window">
+                        <span>群聊</span>
+                        <span class="tool-btn" id="create-group-btn" title="新建群组">＋</span>
+                    </div>
+                    <div id="group-list"></div>
+                </div>
+                <div id="user-sidebar">
+                    
+                </div>
+            </div>
+            <!--11.8更新选择会话-->
+            <div id="content">
+                <div id="content-window">
+                    <span id="chat-title">请选择会话</span>
+                    <span id="member-btn" title="查看群成员" style="display:none">👥 群成员</span>
+                    <span id="invite-btn" title="邀请成员入群" style="display:none">＋拉人</span>
+                    <!-- 【新增】退出登录（注销即下线）；监控页不放入口，直接输网址打开 -->
+                    <span id="logout-btn" title="退出登录" style="cursor:pointer;font-size:12px;color:#00aeec;margin-right:36px">退出</span>
+                    <span id="chat-more" title="更多">⋮</span>
+                </div>
+                <div id="user-content">
+                    <div id="message-list">
+                        <div class="empty-tip">从左侧选择一个会话开始聊天</div>
+                    </div>
+                    <div id="chat-editor">
+                        <div id="editor-tools">
+                            <span class="tool-btn" id="tool-image" title="暂不支持发送图片">🖼</span>
+                            <span class="tool-btn" id="tool-emoji" title="表情">☺</span>
+                            <span class="tool-btn" id="font-size-minus" title="减小字号">A-</span>
+                            <span class="tool-btn" id="font-size-plus" title="增大字号">A+</span>
+                            <span class="tool-btn" id="tool-screenshot" title="截图">📷</span>
+                            <span class="tool-btn" id="bubble-color" title="气泡颜色">🎨</span>
+                            <input type="color" id="bubble-color-picker" value="#00aeec" style="display:none">
+                            <span class="tool-btn" id="tool-file" title="文件传输">📎</span>
+                            <input type="file" id="file-input" style="display:none">
+                            <span class="tool-btn" id="tool-shake" title="窗口抖动">💫</span>
+
+                            <select id="font-family" title="切换字体">
+                                <option value="inherit">默认字体</option>
+                                <option value="Microsoft YaHei, sans-serif">微软雅黑</option>
+                                <option value="SimSun, serif">宋体</option>
+                                <option value="KaiTi, serif">楷体</option>
+                            </select>
+                        </div>
+                        <textarea id="msg-input" maxlength="500" placeholder="请先选择一个会话" disabled></textarea>
+                        <div id="editor-footer">
+                            <span id="char-count">0/500</span>
+                            <button id="send-btn" type="button" disabled>发送</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    </div>
+    <!-- 邀请成员面板 -->
+    <div id="invite-panel" style="display:none">
+        <div class="invite-head">
+            <span>邀请成员入群</span>
+            <span id="invite-close" title="关闭">×</span>
+        </div>
+        <div id="invite-list"></div>
+    </div>
+
+    <!-- 群成员面板 -->
+    <div id="member-panel" style="display:none">
+        <div class="invite-head">
+            <span id="member-panel-title">群成员</span>
+            <span id="member-close" title="关闭">×</span>
+        </div>
+        <div id="member-list"></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script src="./js/chat.js"></script>
+    <!-- 【新增】顶栏"退出"按钮的逻辑，单独一个文件，不往 chat.js 里加东西 -->
+    <script src="./js/logout-btn.js"></script>
+</body>
+
+</html>

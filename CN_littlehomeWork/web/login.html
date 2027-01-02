@@ -5,10 +5,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>用户登录</title>
+    <link rel="stylesheet" href="./ocean-bg.css">
     <link rel="stylesheet" href="./chat/css/login.css">
 </head>
 
 <body>
+<canvas id="ocean-bg" data-theme="light" data-speed="0.65" data-sharks="4" aria-hidden="true"></canvas>
 <form class="auth-wrap" id="loginFrm">
     <div class="auth-card" id="auth-card">
     <h2 class="center">用户登录</h2>
@@ -76,6 +78,7 @@
     </div>
 </form>
 
+<script src="./ocean-bg.js"></script>
 <script src="./chat/js/gVerify.js"></script>
 <script src="./chat/js/login.js"></script>
 </body>
