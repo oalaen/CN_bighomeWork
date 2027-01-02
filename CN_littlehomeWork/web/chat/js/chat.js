@@ -496,22 +496,33 @@ function uploadAndSend(file) {
 /* ==================== WebSocket ==================== */
 function connectWS() {
     const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+    /*location.protocol是当前页面协议
+    * HTTPs页面不能连ws，因为浏览器会拦截混合内容，所以必须跟着变成wss（websocket版的tls）
+    * */
     ws = new WebSocket(`${proto}//${location.host}${CTX}/chat?account=${myAccount}`);
 
     ws.onopen = () => {
         console.log("WebSocket 已连接");
         updateCounter();
+        //刷新字数“0/500”
     };
-
+//evt是前端推送过来的原始字符，onmessage是消息入口
     ws.onmessage = evt => {
         let msg;
+        //若帧的格式不对，丢弃
         try { msg = JSON.parse(evt.data); } catch (e) { return; }
 
+        //case里的错误不会被吞掉，会出现在控制台，这样比较方便调试
         switch (msg.type) {
+            //按类型分发（路由
+                //先反序列化，才能读到type，反序列化就是JSON.parse(evt.data)
             case "get_history": {
                 // 后端把 List<ChatMsg> 序列化成一个字符串塞在 content 里
                 const list = JSON.parse(msg.content || "[]");
                 const target = pendingHistory;
+                //target用于临时记录这是谁的历史消息，收到响应后取回来当标签，确定在records里的位置
+                //用于补救未带上下文的响应
+                //没有在等历史，但是收到了历史包，当然是错误了，直接丢掉↓
                 if (target === null) return;
 
                 records[target] = list.map(it => {
@@ -543,7 +554,7 @@ function connectWS() {
                 });
 
                 if (from === activeId && activeType === 'private') {
-                    renderMessages();
+                    renderMessages();                //标为已读↓
                     ws.send(JSON.stringify({ type: "mark_read", src_account: from }));
                 } else {
                     unread[from] = (unread[from] || 0) + 1;
